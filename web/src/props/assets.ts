@@ -24,9 +24,6 @@ import { MATERIALS } from '../render/palette';
 export interface Textures {
   grass: Texture;
   ticks: Texture;
-  wall: Texture;
-  wallTop: Texture;
-  rock: Texture;
   leafAtlas: Texture;
   tufts: Texture;
 }
@@ -34,7 +31,8 @@ export interface Textures {
 export interface Models {
   trees: Map<string, Object3D>;
   stones: Map<string, Object3D>;
-  flower: Object3D;
+  /** daisy, tulip, poppy, bluebell, lavender, buttercup, cosmos */
+  flowers: Map<string, Object3D>;
 }
 
 export async function loadTextures(base: string): Promise<Textures> {
@@ -47,16 +45,13 @@ export async function loadTextures(base: string): Promise<Textures> {
     if (repeat) t.wrapS = t.wrapT = RepeatWrapping;
     return t;
   };
-  const [grass, ticks, wall, wallTop, rock, leafAtlas, tufts] = await Promise.all([
+  const [grass, ticks, leafAtlas, tufts] = await Promise.all([
     load('grass_ground.png', true),
     load('ground_ticks.png', false),
-    load('wall_stone.png', true),
-    load('wall_top.png', true),
-    load('rock_cliff.png', true),
     load('leaf_atlas.png', false, false),
     load('grass_tufts.png', false, false),
   ]);
-  return { grass, ticks, wall, wallTop, rock, leafAtlas, tufts };
+  return { grass, ticks, leafAtlas, tufts };
 }
 
 const toonCache = new Map<string, Material>();
@@ -107,12 +102,15 @@ mvPosition.xy += qOff;
 gl_Position = projectionMatrix * mvPosition;
 `;
 
-export function createLeafMaterial(atlas: Texture, lit: string, shade: string): Material {
+/** Wind sway per kind of thing (metres of sway at full weight). */
+const WIND = { leaves: 0.2, bark: 0.06, flower: 0.035, stone: 0 };
+
+function createLeafMaterial(atlas: Texture, lit: string, shade: string): Material {
   const m = createToonMaterial({
     lit,
     shade,
     data: true,
-    wind: 1,
+    wind: WIND.leaves,
     side: DoubleSide,
     uniforms: { tAtlas: { value: atlas } },
     fragPars: /* glsl */ `
@@ -138,7 +136,7 @@ export function createLeafMaterial(atlas: Texture, lit: string, shade: string): 
 }
 
 /** Shadow caster for leaf cards: the same billboard, but facing the light. */
-export function createLeafDepthMaterial(atlas: Texture): MeshDepthMaterial {
+function createLeafDepthMaterial(atlas: Texture): MeshDepthMaterial {
   const m = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, map: atlas, alphaTest: 0.5 });
   m.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
@@ -189,14 +187,15 @@ function convert(root: Object3D, textures: Textures, windFor: (matName: string) 
 
 export async function loadModels(base: string, textures: Textures): Promise<Models> {
   const loader = new GLTFLoader();
-  const [treesG, rocksG, flowerG] = await Promise.all([
+  const [treesG, rocksG, flowerG, flowersG] = await Promise.all([
     loader.loadAsync(`${base}models/trees.glb`),
     loader.loadAsync(`${base}models/rocks.glb`),
     loader.loadAsync(`${base}models/flower.glb`),
+    loader.loadAsync(`${base}models/flowers.glb`),
   ]);
   const trees = new Map<string, Object3D>();
   for (const child of [...treesG.scene.children]) {
-    convert(child, textures, (n) => (n.includes('bark') ? 0.35 : 1));
+    convert(child, textures, (n) => (n.includes('bark') ? WIND.bark : WIND.leaves));
     trees.set(child.name, child);
   }
   const stones = new Map<string, Object3D>();
@@ -204,7 +203,13 @@ export async function loadModels(base: string, textures: Textures): Promise<Mode
     convert(child, textures, () => 0);
     stones.set(child.name, child);
   }
-  const flower = flowerG.scene.children[0];
-  convert(flower, textures, () => 1);
-  return { trees, stones, flower };
+  const flowers = new Map<string, Object3D>();
+  const daisy = flowerG.scene.children[0];
+  convert(daisy, textures, () => WIND.flower);
+  flowers.set('daisy', daisy);
+  for (const child of [...flowersG.scene.children]) {
+    convert(child, textures, () => WIND.flower);
+    flowers.set(child.name.replace(/^flower_/, ''), child);
+  }
+  return { trees, stones, flowers };
 }

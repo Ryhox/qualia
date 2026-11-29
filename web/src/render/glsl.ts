@@ -1,5 +1,7 @@
 /** Small GLSL helpers shared by several shaders. */
 export const NOISE_GLSL = /* glsl */ `
+#ifndef Q_NOISE
+#define Q_NOISE
 float qHash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -25,4 +27,5 @@ float qFbm(vec2 p) {
   }
   return s;
 }
+#endif
 `;

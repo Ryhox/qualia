@@ -187,17 +187,17 @@ def build_lavender(parts):
         ctrl = [(0, 0, -0.015), tip * 0.35, tip * 0.7, tip]
         stem(parts["lavender_stem"], ctrl, 0.0022, 0.0016, segs=5)
         axis = tip.normalized()
-        for k in range(7):
-            t = 0.62 + 0.38 * k / 6
+        side = axis.cross(Vector((0, 0, 1)) if abs(axis.z) < 0.99 else Vector((1, 0, 0))).normalized()
+        side2 = axis.cross(side)
+        for k in range(10):
+            t = 0.64 + 0.36 * k / 9
             c = tip * t
-            r = 0.0062 * (1.0 - 0.35 * k / 6)
-            for j in range(4):
-                th = math.tau * j / 4 + k * 0.6
-                side = axis.cross(Vector((0, 0, 1)) if abs(axis.z) < 0.99 else Vector((1, 0, 0))).normalized()
-                side2 = axis.cross(side)
-                off = (side * math.cos(th) + side2 * math.sin(th)) * r * 0.9
-                blob(parts["lavender"], c + off, (r, r, r * 1.3), 1)
-        blob(parts["lavender"], tip * 1.03, (0.004, 0.004, 0.006), 1)
+            r = 0.0046 * (1.0 - 0.4 * k / 9)
+            for j in range(5):
+                th = math.tau * j / 5 + k * 0.7
+                off = (side * math.cos(th) + side2 * math.sin(th)) * r * 0.75
+                blob(parts["lavender"], c + off, (r * 0.85, r * 0.85, r * 1.55), 2)
+        blob(parts["lavender"], tip * 1.03, (0.0032, 0.0032, 0.0055), 2)
     for k in range(8):
         leaf(parts["lavender_stem"], (0, 0, 0.004), k * 45 + 10, 0.06, 0.006, 50, 0.008, strap=True)
 

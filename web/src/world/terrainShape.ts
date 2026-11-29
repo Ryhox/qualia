@@ -6,7 +6,6 @@
  */
 
 export const ISLAND_RADIUS = 25;
-export const WALL_RADIUS = 23.6;
 export const WATER_LEVEL = 0;
 export const STREAM_BED = -0.32;
 
@@ -14,14 +13,19 @@ export const POND = { x: -3.5, z: 2.0, r: 3.6, bed: -0.6 };
 
 /** Hand-placed hills: x, z, radius, height. */
 const HILLS: Array<[number, number, number, number]> = [
-  [-9, -8, 6, 1.0],
-  [8, -9, 5.5, 0.75],
-  [-1, -14.5, 5, 0.6],
-  [12.5, -1.5, 4, 0.45],
-  [-14, -3, 4.5, 0.55],
-  [4, 12.5, 4, 0.35],
-  [-6, 11, 3.5, 0.3],
-  [15, -10, 3, 0.35],
+  [-9, -8, 7, 2.6], // the hero hill (the big oak stands on it)
+  [8, -9, 6, 1.8],
+  [-1, -14.5, 5.5, 1.5],
+  [12.5, -1.5, 4.5, 1.1],
+  [-14, -3, 5, 1.4],
+  [4, 12.5, 4.5, 0.9],
+  [-6, 11, 4, 0.8],
+  [15, -10, 3.5, 1.2],
+  [-17, -12, 4.5, 1.7], // back-left rise toward the edge
+  [17, -14, 4, 1.3],
+  [-19, 5.5, 3.5, 0.9],
+  [19, 3.5, 3, 0.7],
+  [-4, -20, 4, 1.1],
 ];
 
 export interface Stream {
@@ -106,10 +110,12 @@ export function pondRadius(angle: number): number {
 }
 
 function baseHeight(x: number, z: number): number {
-  let h = 0.45 + 0.1 * Math.sin(x * 0.21 + 1.3) * Math.cos(z * 0.17 - 0.4) + 0.07 * Math.sin(x * 0.11 - 0.6 + z * 0.09);
+  let h = 0.5 + 0.18 * Math.sin(x * 0.21 + 1.3) * Math.cos(z * 0.17 - 0.4) + 0.12 * Math.sin(x * 0.11 - 0.6 + z * 0.09)
+    + 0.06 * Math.sin(x * 0.43 + 2.1) * Math.sin(z * 0.37 + 0.3);
   for (const [hx, hz, hr, hh] of HILLS) h += hh * Math.exp(-((x - hx) ** 2 + (z - hz) ** 2) / (hr * hr));
-  const t = smoothstep(18, WALL_RADIUS - 0.6, Math.hypot(x, z));
-  return h * (1 - t) + 0.42 * t;
+  // round the edge off a little (the land curls over the rim) but keep its rise and fall
+  const t = smoothstep(ISLAND_RADIUS - 3.5, ISLAND_RADIUS, Math.hypot(x, z));
+  return h * (1 - t) + (h * 0.65 + 0.12) * t;
 }
 
 /** Terrain height (metres) at x, z. */
@@ -130,14 +136,6 @@ export function heightAt(x: number, z: number): number {
 /** Water depth at x, z (0 on land). */
 export function waterDepth(x: number, z: number): number {
   return Math.max(0, WATER_LEVEL - heightAt(x, z));
-}
-
-/** Angle (radians, atan2(z, x)) where each stream crosses the wall ring. */
-export function streamWallAngles(): number[] {
-  return STREAMS.map((s) => {
-    const p = s.points.find(([x, z]) => Math.hypot(x, z) >= WALL_RADIUS) ?? s.points[s.points.length - 1];
-    return Math.atan2(p[1], p[0]);
-  });
 }
 
 /** Where each stream leaves the island rim: position, flow direction and water half-width. */

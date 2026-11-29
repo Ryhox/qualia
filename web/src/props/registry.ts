@@ -26,7 +26,7 @@ export class PropRegistry {
   constructor(private models: Models) {}
 
   place(kind: PropKind, p: Placement): WorldObject | null {
-    const src = kind === 'tree' ? this.models.trees.get(p.variant) : kind === 'stone' ? this.models.stones.get(p.variant) : this.models.flower;
+    const src = kind === 'tree' ? this.models.trees.get(p.variant) : kind === 'stone' ? this.models.stones.get(p.variant) : this.models.flowers.get(p.variant);
     if (!src) {
       console.warn(`unknown ${kind} "${p.variant}"`);
       return null;

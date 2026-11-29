@@ -2,27 +2,10 @@ import { Color } from 'three';
 
 /** Central colour palette (sRGB hex, matched to reference/stil.webp). */
 export const PALETTE = {
-  ink: '#3a3a46',
-  sky: '#dde3ee',
-  cloud: '#f7f3ea',
-  cloudShade: '#e4dfe0',
   grass: '#c8d29a',
   grassDark: '#b4c184',
   grassLight: '#d3dba6',
   grassLush: '#aebd7e',
-  leafLight: '#c3d39a',
-  leafDark: '#6f8f7b',
-  barkLight: '#a88a6a',
-  barkDark: '#7b6a60',
-  stone: '#d2cbcc',
-  stoneShade: '#a9a4b6',
-  hills: '#a7b4a8',
-  petal: '#fbfaf5',
-  flowerCenter: '#f2d36b',
-  water: '#a9cdd8',
-  waterDeep: '#8db7c9',
-  waterLine: '#e9f4f4',
-  foam: '#fbfaf5',
 } as const;
 
 /** Lit / shade colour pairs per material name (names come from the Blender files). */
@@ -36,15 +19,19 @@ export const MATERIALS: Record<string, { lit: string; shade: string }> = {
   birch_leaves: { lit: '#d4dca4', shade: '#8aa486' },
   blossom: { lit: '#f4e2e3', shade: '#c9b2c4' },
   stone: { lit: '#d2cbcc', shade: '#a9a4b6' },
-  wallstone: { lit: '#cbc5d3', shade: '#a29db4' },
   petal: { lit: '#fbfaf5', shade: '#d8d5e2' },
   flower_center: { lit: '#f2d36b', shade: '#d6a95c' },
   stem: { lit: '#a3b882', shade: '#6f8a6e' },
+  tulip_petal: { lit: '#f2b4b0', shade: '#c88aa0' },
+  poppy_petal: { lit: '#f2a58e', shade: '#c77d86' },
+  poppy_center: { lit: '#4f4a5a', shade: '#3a3646' },
+  bluebell: { lit: '#b6c0ea', shade: '#8e93c6' },
+  lavender: { lit: '#b9a7da', shade: '#8b80b4' },
+  lavender_stem: { lit: '#a9b596', shade: '#7d8a7a' },
+  buttercup: { lit: '#f5dc78', shade: '#d6ad5f' },
+  cosmos_petal: { lit: '#f4c7dc', shade: '#ca9cbd' },
 };
 
-export function col(hex: string): Color {
-  return new Color(hex);
-}
 
 /** Per-channel shade multiplier so that lit * mul == shade (in linear space). */
 export function shadeMul(lit: string, shade: string): Color {

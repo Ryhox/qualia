@@ -1,5 +1,4 @@
 import { NoToneMapping, PCFShadowMap, SRGBColorSpace, WebGLRenderer } from 'three';
-import { G } from './globals';
 
 export function createRenderer(container: HTMLElement): WebGLRenderer {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false });
@@ -10,6 +9,5 @@ export function createRenderer(container: HTMLElement): WebGLRenderer {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   container.appendChild(renderer.domElement);
-  G.uPixelRatio.value = renderer.getPixelRatio();
   return renderer;
 }

@@ -28,6 +28,8 @@ export function createDebugPanel(day: DayCycle, post: Post): GUI {
   w.add(post.settings, 'grain', 0, 0.12, 0.005).name('paper grain');
   w.add(post.settings, 'fogTop', -20, 5, 0.5).name('fog top');
   w.add(post.settings, 'fogBottom', -150, -10, 1).name('fog bottom');
+  w.add(post.settings, 'rays', 0, 1.5, 0.01).name('sun rays');
+  w.add(post.settings, 'vignette', 0, 0.6, 0.01).name('vignette');
   window.addEventListener('keydown', (e) => {
     if (e.key === 'F2' || e.key === '`') {
       e.preventDefault();

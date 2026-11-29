@@ -55,16 +55,24 @@ export const STONES: Placement[] = [
   { variant: 'stone_flat', x: 5.0, z: -20.0, rot: 0, scale: 1.1 },
 ];
 
-/** Flower patches: centre, number of flowers, radius. Flowers grow in a sunflower spiral. */
-export const FLOWER_PATCHES: Array<{ x: number; z: number; count: number; radius: number }> = [
-  { x: 3.6, z: 1.6, count: 7, radius: 1.0 },
-  { x: -11.6, z: -4.6, count: 9, radius: 1.4 },
-  { x: 11.0, z: -4.0, count: 6, radius: 1.0 },
-  { x: 6.2, z: 15.6, count: 8, radius: 1.2 },
-  { x: -6.5, z: 13.0, count: 7, radius: 1.1 },
-  { x: 19.0, z: -4.0, count: 5, radius: 0.9 },
-  { x: -16.0, z: 1.2, count: 6, radius: 1.0 },
-  { x: 2.0, z: -17.0, count: 6, radius: 1.0 },
+/**
+ * Flower patches: kind, centre, number of flowers, radius. Each patch grows in
+ * a sunflower spiral. Kinds: daisy, tulip, poppy, bluebell, lavender, buttercup, cosmos.
+ */
+const FLOWER_PATCHES: Array<{ kind: string; x: number; z: number; count: number; radius: number }> = [
+  { kind: 'daisy', x: 3.6, z: 1.6, count: 7, radius: 1.0 },            // where she starts
+  { kind: 'tulip', x: 0.8, z: -2.4, count: 6, radius: 0.9 },           // by the pond
+  { kind: 'bluebell', x: -11.6, z: -4.6, count: 9, radius: 1.4 },      // in the hero tree's shade
+  { kind: 'bluebell', x: -6.0, z: 9.6, count: 6, radius: 1.0 },        // under the weeping tree
+  { kind: 'poppy', x: 11.0, z: -4.0, count: 7, radius: 1.2 },
+  { kind: 'cosmos', x: 6.2, z: 15.6, count: 8, radius: 1.2 },          // below the blossom tree
+  { kind: 'lavender', x: -6.5, z: 13.0, count: 5, radius: 1.3 },
+  { kind: 'lavender', x: 19.0, z: -4.0, count: 4, radius: 1.0 },
+  { kind: 'buttercup', x: -16.0, z: 1.2, count: 7, radius: 1.2 },
+  { kind: 'buttercup', x: 13.5, z: 12.0, count: 5, radius: 0.9 },
+  { kind: 'daisy', x: 2.0, z: -17.0, count: 6, radius: 1.0 },
+  { kind: 'poppy', x: -2.5, z: 12.5, count: 5, radius: 0.9 },
+  { kind: 'tulip', x: 15.5, z: -10.5, count: 5, radius: 0.8 },
 ];
 
 export function flowerPositions(): Placement[] {
@@ -74,7 +82,7 @@ export function flowerPositions(): Placement[] {
     for (let i = 0; i < p.count; i++) {
       const r = p.radius * Math.sqrt((i + 0.5) / p.count);
       const a = i * golden;
-      out.push({ variant: 'flower', x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r, rot: (i * 97) % 360, scale: 1.2 + 0.25 * ((i * 7) % 3) / 2 });
+      out.push({ variant: p.kind, x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r, rot: (i * 97) % 360, scale: 1.15 + 0.25 * ((i * 7) % 3) / 2 });
     }
   }
   return out;

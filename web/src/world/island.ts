@@ -1,50 +1,59 @@
-import {
-  BufferAttribute,
-  BufferGeometry,
-  CatmullRomCurve3,
-  Group,
-  Mesh,
-  Texture,
-  TubeGeometry,
-  Vector3,
-} from 'three';
+import { BufferAttribute, BufferGeometry, Group, Mesh, Texture, Vector2, Vector3 } from 'three';
 import { createToonMaterial } from '../render/toonMaterial';
-import { heightAt, ISLAND_RADIUS } from './terrainShape';
+import { MEADOW_GLSL, meadowUniforms } from '../render/meadow';
+import { createGroundMaterial } from './ground';
+import { heightAt, ISLAND_RADIUS, streamExits } from './terrainShape';
 
 /**
  * The floating island, generated in code:
  *  - the grassy top (heights from terrainShape),
- *  - the underside: overhanging grass edge, a thin soil band and a chunky,
- *    faceted rock mass with hand-placed boulders (one seamless mesh),
- *  - roots hanging out of the soil.
+ *  - the underside: the meadow rolls softly over the rim, then one chunky,
+ *    faceted mass of earth — a painted cross-section of soil layers that get
+ *    thicker and darker with depth, with stones stuck in them (one mesh).
  */
 const NR = 96;
 const NS = 360;
 const R = ISLAND_RADIUS;
+/** Columns of the underside (the rim of the top mesh is interpolated from these, so they meet exactly). */
+const SEGS = 180;
 
 export class Island {
   readonly group = new Group();
   readonly top: Mesh;
 
-  constructor(rockTexture: Texture) {
-    const { geometry, rim } = buildTop();
-    this.top = new Mesh(geometry, createToonMaterial({ lit: '#c8d29a', shade: '#a9b78a' }));
+  constructor(tex: { grass: Texture; ticks: Texture }) {
+    const rim = rimHeights();
+    this.top = new Mesh(buildTop(rim), createGroundMaterial(tex.grass, tex.ticks));
     this.top.receiveShadow = true;
     this.top.name = 'island_top';
 
-    const under = new Mesh(buildUnderside(rim), createUndersideMaterial(rockTexture));
+    const under = new Mesh(buildUnderside(rim), createUndersideMaterial(tex.grass));
     under.name = 'island_under';
-    const roots = new Mesh(buildRoots(), createToonMaterial({ lit: '#8f7668', shade: '#665a5c', wind: 0 }));
-    for (const m of [under, roots]) {
-      m.receiveShadow = true;
-      m.castShadow = true;
-    }
-    this.group.add(this.top, under, roots);
+    under.receiveShadow = true;
+    under.castShadow = true;
+    this.group.add(this.top, under);
   }
 }
 
+// ------------------------------------------------------------ rim
+function rimHeights(): Float32Array {
+  const rim = new Float32Array(SEGS);
+  for (let s = 0; s < SEGS; s++) {
+    const a = (s / SEGS) * Math.PI * 2;
+    rim[s] = heightAt(Math.cos(a) * R, Math.sin(a) * R);
+  }
+  return rim;
+}
+
+function rimAt(rim: Float32Array, a: number): number {
+  const f = ((((a / (Math.PI * 2)) % 1) + 1) % 1) * SEGS;
+  const i = Math.floor(f);
+  const t = f - i;
+  return rim[i % SEGS] * (1 - t) + rim[(i + 1) % SEGS] * t;
+}
+
 // ------------------------------------------------------------ top
-function buildTop(): { geometry: BufferGeometry; rim: Float32Array } {
+function buildTop(rim: Float32Array): BufferGeometry {
   const count = 1 + NR * NS;
   const pos = new Float32Array(count * 3);
   pos[1] = heightAt(0, 0);
@@ -56,7 +65,8 @@ function buildTop(): { geometry: BufferGeometry; rim: Float32Array } {
       const x = Math.cos(a) * r;
       const z = Math.sin(a) * r;
       pos[k++] = x;
-      pos[k++] = heightAt(x, z);
+      // the outermost ring follows the underside's rim exactly (no cracks)
+      pos[k++] = i === NR ? rimAt(rim, a) : heightAt(x, z);
       pos[k++] = z;
     }
   }
@@ -74,29 +84,27 @@ function buildTop(): { geometry: BufferGeometry; rim: Float32Array } {
   g.setAttribute('position', new BufferAttribute(pos, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const rim = new Float32Array(NS);
-  for (let s = 0; s < NS; s++) rim[s] = pos[(1 + (NR - 1) * NS + s) * 3 + 1];
-  return { geometry: g, rim };
+  return g;
 }
 
 /**
- * The underside: one chunky rock mass (like a boulder torn out of the ground)
- * under a thin soil band and the overhanging grass edge — all one mesh.
- * Its shape is a rounded bowl with big hand-placed boulders bulging out of it,
- * shaded in flat facets.
+ * The underside: the soft grass lip, then one chunky mass of earth — a rounded
+ * bowl with big hand-placed lumps bulging out of it, shaded in flat facets.
  */
 // base shape: (depth below 0, radius)
 const BODY: Array<[number, number]> = [
-  [0.75, R + 0.08], [1.6, R - 0.05], [3.0, R - 0.6], [4.6, R - 1.7], [6.3, R - 3.4],
-  [8.0, R - 5.9], [9.7, R - 9.0], [11.2, R - 12.6], [12.5, R - 16.4], [13.5, R - 20.0],
-  [14.2, R - 23.2], [14.5, 0.6],
+  [0.75, R + 0.08], [2.0, R - 0.1], [4.0, R - 0.9], [6.5, R - 2.4], [9.0, R - 4.4],
+  [11.5, R - 7.0], [13.8, R - 10.2], [15.6, R - 13.6], [16.9, R - 17.0], [17.7, R - 20.2],
+  [18.1, R - 22.8], [18.25, 0.6],
 ];
 
-/** Boulders bulging out of the mass: (angle°, depth, angular width°, depth width, amount m). */
+/** Lumps bulging out of the mass: (angle°, depth, angular width°, depth width, amount m). */
 const BOULDERS: Array<[number, number, number, number, number]> = [
-  [20, 3.6, 18, 2.2, 1.6], [65, 7.0, 22, 3.0, 2.4], [110, 4.4, 16, 2.0, 1.4], [150, 9.4, 20, 2.6, 2.0],
-  [200, 5.6, 24, 2.8, 2.2], [245, 2.8, 14, 1.6, 1.2], [290, 8.0, 20, 3.0, 2.6], [330, 5.0, 16, 2.2, 1.5],
-  [100, 12.0, 30, 2.0, 1.8], [270, 12.6, 25, 2.0, 1.5], [180, 13.2, 40, 1.4, 1.2], [5, 11.0, 26, 2.0, 1.6],
+  [20, 4.0, 18, 2.6, 2.0], [65, 8.5, 24, 3.4, 3.2], [110, 5.0, 16, 2.4, 1.8], [150, 11.5, 22, 3.0, 2.8],
+  [200, 6.5, 26, 3.2, 2.8], [245, 3.2, 14, 1.8, 1.4], [290, 10.0, 22, 3.4, 3.4], [330, 5.8, 18, 2.6, 2.0],
+  // lumps along the broad, rounded bottom
+  [100, 15.5, 30, 2.2, 2.4], [270, 16.0, 26, 2.0, 2.0], [180, 17.0, 40, 1.4, 1.6], [5, 15.0, 28, 2.2, 2.2],
+  [40, 17.3, 30, 1.2, 1.4], [225, 17.4, 34, 1.2, 1.5],
 ];
 
 function baseRadius(d: number): number {
@@ -113,10 +121,12 @@ function baseRadius(d: number): number {
   return 0.6;
 }
 
-/** Radius of the rock at angle (radians) and depth (m below 0). */
+/** Radius of the earth mass at angle (radians) and depth (m below 0). */
 export function undersideRadiusAt(theta: number, d: number): number {
   const deg = (theta * 180) / Math.PI;
-  let r = baseRadius(d);
+  // broad, hand-set lobes make the mass lopsided instead of a perfect bowl
+  const k = Math.min(1, d / 4);
+  let r = baseRadius(d) * (1 + k * (0.06 * Math.sin(3 * theta + 1.0) + 0.04 * Math.sin(5 * theta + 2.0)));
   for (const [a, dc, aw, dw, amt] of BOULDERS) {
     const da = ((((deg - a + 180) % 360) + 360) % 360) - 180;
     r += amt * Math.exp(-((da / aw) ** 2) - ((d - dc) / dw) ** 2) * Math.min(1, d / 1.5);
@@ -134,145 +144,224 @@ export function profileAtAngle(theta: number, count = 20): Array<[number, number
   return out;
 }
 
-const SEGS = 120;
+/** The grass rolls over the rim: (outward offset m, drop below the rim m) per lip row. */
+const LIP: Array<[number, number]> = [
+  [0.0, 0.0], [0.1, 0.035], [0.17, 0.13], [0.2, 0.27], [0.18, 0.44], [0.12, 0.62],
+];
+const BODY_ROWS = 26;
+
+/** Angles where the streams leave the island, with their angular half width. */
+function fallAngles(): Array<[number, number]> {
+  return streamExits().map((e) => [Math.atan2(e.z, e.x), (e.halfWidth / R) * 1.8]);
+}
 
 function buildUnderside(rim: Float32Array): BufferGeometry {
-  // rows: grass edge (follows the terrain rim), overhang, soil, then the rock mass
-  const depths: number[] = [];
-  for (let k = 0; k < 26; k++) depths.push(0.75 + Math.pow(k / 25, 1.15) * (BODY[BODY.length - 1][0] - 0.75));
+  const falls = fallAngles();
+  // a blurred rim: where a stream cuts a dip into the rim, the lip below it
+  // sags smoothly into the dip instead of forming hard corners
+  const blur: number[] = [];
+  for (let s = 0; s < SEGS; s++) {
+    let sum = 0;
+    let wsum = 0;
+    for (let o = -6; o <= 6; o++) {
+      const w = Math.exp(-((o / 2.5) ** 2));
+      sum += rim[(s + o + SEGS) % SEGS] * w;
+      wsum += w;
+    }
+    blur.push(sum / wsum);
+  }
   const grid: Vector3[][] = [];
+  const rimH: number[] = [];
   for (let s = 0; s < SEGS; s++) {
     const a = (s / SEGS) * Math.PI * 2;
     const c = Math.cos(a);
     const sn = Math.sin(a);
-    const h = rim[Math.round((s / SEGS) * NS) % NS];
-    const row: Vector3[] = [
-      new Vector3(R * c, h, R * sn),
-      new Vector3((R + 0.22) * c, h - 0.06, (R + 0.22) * sn),
-      new Vector3((R + 0.16) * c, h - 0.3, (R + 0.16) * sn),
-    ];
-    for (const d of depths) {
+    const h = rim[s];
+    rimH.push(h);
+    // where the water spills over, the lip is worn flush
+    let notch = 0;
+    for (const [fa, fw] of falls) {
+      const da = Math.atan2(Math.sin(a - fa), Math.cos(a - fa));
+      notch = Math.max(notch, Math.exp(-((da / fw) ** 2)));
+    }
+    const hl = Math.min(h, blur[s]);
+    const row: Vector3[] = LIP.map(([o, dy], k) => {
+      const y = k === 0 ? h : Math.min(h, hl + (h - hl) * Math.max(0, 1 - k / 2)) - dy;
+      return new Vector3((R + o * (1 - notch)) * c, y, (R + o * (1 - notch)) * sn);
+    });
+    const d0 = Math.max(BODY[0][0], LIP[LIP.length - 1][1] - hl + 0.25);
+    const dEnd = BODY[BODY.length - 1][0];
+    for (let k = 0; k < BODY_ROWS; k++) {
+      const d = d0 + Math.pow(k / (BODY_ROWS - 1), 1.15) * (dEnd - d0);
       const rr = undersideRadiusAt(a, d);
-      // a little hand-set jitter per facet column so the rock reads chiselled
+      // a little hand-set jitter per facet column so the earth reads chiselled
       const jit = 0.06 * Math.sin(s * 2.7 + d * 1.3) + 0.04 * Math.sin(s * 5.1 - d * 0.7);
       row.push(new Vector3(rr * (1 + jit * 0.02) * c, -d + jit * 0.25, rr * (1 + jit * 0.02) * sn));
     }
     grid.push(row);
   }
   const rows = grid[0].length;
-  const tip = new Vector3(0.3, -BODY[BODY.length - 1][0] - 0.4, -0.2);
+  const lipRows = LIP.length;
+
+  // smooth normals for the grass lip (it rolls softly), flat facets for the earth
+  const smooth: Vector3[][] = grid.map((row, s) =>
+    row.map((_, k) => {
+      if (k >= lipRows) return new Vector3();
+      const across = grid[(s + 1) % SEGS][k].clone().sub(grid[(s + SEGS - 1) % SEGS][k]);
+      const down = grid[s][Math.min(k + 1, rows - 1)].clone().sub(grid[s][Math.max(k - 1, 0)]);
+      const n = new Vector3().crossVectors(across, down).normalize();
+      const out = new Vector3(row[k].x, 0, row[k].z).normalize();
+      if (n.dot(out) < 0) n.negate();
+      // the very rim matches the meadow's (mostly upward) normal
+      if (k === 0) n.lerp(new Vector3(0, 1, 0), 0.6).normalize();
+      return n;
+    }),
+  );
+
   const pos: number[] = [];
-  const push = (v: Vector3) => pos.push(v.x, v.y, v.z);
+  const nrm: number[] = [];
+  const rh: number[] = [];
+  const tri = (s0: number, k0: number, s1: number, k1: number, s2: number, k2: number) => {
+    const A = grid[s0][k0];
+    const B = grid[s1][k1];
+    const C = grid[s2][k2];
+    const flat = new Vector3().crossVectors(B.clone().sub(A), C.clone().sub(A)).normalize();
+    for (const [s, k, v] of [[s0, k0, A], [s1, k1, B], [s2, k2, C]] as Array<[number, number, Vector3]>) {
+      pos.push(v.x, v.y, v.z);
+      const n = Math.max(k0, k1, k2) < lipRows ? smooth[s][k] : flat;
+      nrm.push(n.x, n.y, n.z);
+      rh.push(rimH[s]); // per vertex, so the grass edge runs on smoothly from column to column
+    }
+  };
+  const tip = new Vector3(1.2, -BODY[BODY.length - 1][0] - 0.25, -0.8);
   for (let s = 0; s < SEGS; s++) {
     const s1 = (s + 1) % SEGS;
     for (let k = 0; k < rows - 1; k++) {
-      const A = grid[s][k];
-      const B = grid[s][k + 1];
-      const Cc = grid[s1][k + 1];
-      const D = grid[s1][k];
-      // outward-facing winding (flat facets: non-indexed)
-      push(A); push(Cc); push(B);
-      push(A); push(D); push(Cc);
+      // outward-facing winding
+      tri(s, k, s1, k + 1, s, k + 1);
+      tri(s, k, s1, k, s1, k + 1);
     }
-    push(grid[s][rows - 1]); push(grid[s1][rows - 1]); push(tip);
-  }
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-  g.computeVertexNormals();
-  return g;
-}
-
-/** Grass edge -> thin soil band -> grey rock, darker toward the bottom. */
-function createUndersideMaterial(rock: Texture) {
-  void rock;
-  return createToonMaterial({
-    lit: '#ffffff',
-    shade: '#c2bdd6',
-    albedoChunk: /* glsl */ `
-      float y = vQWorld.y;
-      float ang = atan(vQWorld.z, vQWorld.x);
-      vec3 rockTop = vec3(0.52, 0.5, 0.56);
-      vec3 rockLow = vec3(0.36, 0.34, 0.42);
-      vec3 c = mix(rockLow, rockTop, smoothstep(-13.0, -2.0, y));
-      // faint vertical weathering streaks
-      c *= 0.94 + 0.06 * sin(ang * 61.0 + y * 0.7) * sin(ang * 23.0);
-      vec3 soil = vec3(0.47, 0.36, 0.28);
-      float soilBand = smoothstep(-1.35, -0.75, y + 0.15 * sin(ang * 13.0));
-      c = mix(c, soil, soilBand);
-      vec3 grass = vec3(0.47, 0.55, 0.27);
-      c = mix(c, grass, smoothstep(-0.12, 0.08, y));
-      diffuseColor.rgb = c;
-    `,
-  });
-}
-
-/** Roots hanging out of the soil band: (angle, length, sway, thickness). */
-const ROOTS: Array<[number, number, number, number]> = [
-  [0.26, 3.2, 0.7, 0.07], [0.9, 4.5, -0.35, 0.09], [1.54, 2.4, 0.18, 0.055], [2.11, 5.5, 0.52, 0.1],
-  [2.79, 2.8, -0.6, 0.06], [3.42, 6.0, 0.26, 0.11], [4.07, 3.0, 0.44, 0.065], [4.68, 4.0, -0.26, 0.08],
-  [5.24, 2.2, 0.78, 0.055], [5.83, 5.0, -0.44, 0.09],
-];
-
-function buildRoots(): BufferGeometry {
-  const geos: BufferGeometry[] = [];
-  for (const [a, len, sway, thick] of ROOTS) {
-    const out = new Vector3(Math.cos(a), 0, Math.sin(a));
-    const side = new Vector3(-Math.sin(a), 0, Math.cos(a));
-    const pts: Vector3[] = [];
-    let p = out.clone().multiplyScalar(R - 0.1).setY(-0.6);
-    pts.push(p.clone());
-    p = p.clone().addScaledVector(out, 0.35).setY(-1.0);
-    pts.push(p.clone());
-    for (let k = 1; k <= 5; k++) {
-      const t = k / 5;
-      p = p.clone().addScaledVector(out, 0.15 * (1 - t)).addScaledVector(side, Math.sin(sway + t * 2.2) * 0.22);
-      p.y -= len / 5;
-      pts.push(p.clone());
+    const A = grid[s][rows - 1];
+    const B = grid[s1][rows - 1];
+    const flat = new Vector3().crossVectors(B.clone().sub(A), tip.clone().sub(A)).normalize();
+    for (const [v, h] of [[A, rimH[s]], [B, rimH[s1]], [tip, rimH[s]]] as Array<[Vector3, number]>) {
+      pos.push(v.x, v.y, v.z);
+      nrm.push(flat.x, flat.y, flat.z);
+      rh.push(h);
     }
-    pts.push(p.clone().addScaledVector(side, 0.12 * Math.sign(sway)).add(new Vector3(0, -0.12, 0)).addScaledVector(out, 0.08));
-    const curve = new CatmullRomCurve3(pts);
-    const tube = new TubeGeometry(curve, 24, thick, 6, false);
-    // taper toward the tip
-    const posAttr = tube.getAttribute('position');
-    const segs = 24;
-    const radial = 6 + 1;
-    for (let i = 0; i <= segs; i++) {
-      const t = i / segs;
-      const c = curve.getPointAt(t);
-      const k = 1 - 0.85 * Math.pow(t, 0.8);
-      for (let j = 0; j < radial; j++) {
-        const idx = i * radial + j;
-        const v = new Vector3().fromBufferAttribute(posAttr, idx).sub(c).multiplyScalar(k).add(c);
-        posAttr.setXYZ(idx, v.x, v.y, v.z);
-      }
-    }
-    tube.computeVertexNormals();
-    geos.push(tube);
-  }
-  return mergeGeos(geos);
-}
-
-function mergeGeos(list: BufferGeometry[]): BufferGeometry {
-  const pos: number[] = [];
-  const nrm: number[] = [];
-  const idx: number[] = [];
-  let off = 0;
-  for (const g of list) {
-    const p = g.getAttribute('position');
-    const n = g.getAttribute('normal');
-    for (let i = 0; i < p.count; i++) {
-      pos.push(p.getX(i), p.getY(i), p.getZ(i));
-      nrm.push(n.getX(i), n.getY(i), n.getZ(i));
-    }
-    const ix = g.getIndex()!;
-    for (let i = 0; i < ix.count; i++) idx.push(ix.getX(i) + off);
-    off += p.count;
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
   g.setAttribute('normal', new BufferAttribute(new Float32Array(nrm), 3));
-  g.setIndex(idx);
+  g.setAttribute('aRimH', new BufferAttribute(new Float32Array(rh), 1));
   return g;
 }
 
-export const ISLAND_BOTTOM = -BODY[BODY.length - 1][0] - 0.4;
+/**
+ * The meadow hanging over the rim (the very same grass as on top), then the
+ * earth: a painted cross-section of wavy soil layers — warm browns and ochres
+ * near the top, dusty plum-browns deeper down, every layer lit along its top
+ * edge with a broken ink line under it, stones stuck in it, and dark wet
+ * streaks where the waterfalls run down. All edges crisp and anti-aliased.
+ */
+function createUndersideMaterial(grass: Texture) {
+  const falls = fallAngles();
+  return createToonMaterial({
+    lit: '#ffffff',
+    shade: '#c2bdd6',
+    rim: 0,
+    uniforms: {
+      ...meadowUniforms(grass),
+      uFall: { value: falls.map(([a, w]) => new Vector2(a, w)) },
+    },
+    vertexPars: /* glsl */ `
+      attribute float aRimH;
+      varying float vRimH;
+    `,
+    vertexChunk: /* glsl */ `
+      vRimH = aRimH;
+    `,
+    fragPars: MEADOW_GLSL + /* glsl */ `
+      uniform vec2 uFall[${falls.length}];
+      varying float vRimH;
+      float qInk = 0.0;
+      float crisp(float s) { float w = fwidth(s); return smoothstep(-w, w, s); }
+      float edgeLine(float s, float px) { float w = fwidth(s); return 1.0 - smoothstep(w * px * 0.5, w * px, abs(s)); }
+    `,
+    albedoChunk: /* glsl */ `
+      float y = vQWorld.y;
+      float ang = atan(vQWorld.z, vQWorld.x);
+      float dr = vRimH - y;                                         // depth below the grass rim
+      vec3 wn = normalize(cross(dFdx(vQWorld), dFdy(vQWorld)));
+      // gentle waves on the boundaries (whole frequencies, so there is no seam)
+      float wav = 0.07 * sin(ang * 9.0 + 1.0) + 0.05 * sin(ang * 21.0 + 0.3) + 0.035 * sin(ang * 47.0 + 2.0);
+
+      // ---- soil layers: thicker and darker with depth
+      // (measured from a fixed height, not from the rim, so the layers run straight
+      //  on beneath the dips where the streams cut through)
+      float uy = -0.05 - y;
+      float u = max(uy, 0.0) + 0.25 * sin(ang * 6.0 + 1.0) + 0.15 * sin(ang * 15.0) + 0.08 * sin(ang * 37.0 + y * 0.8);
+      float lb = 7.0 * log(1.0 + max(u, 0.0) / 2.2);
+      float layer = floor(lb);
+      float lf = fract(lb);                                         // 0 = top of the layer
+      float lh = fract(sin(layer * 12.9898 + 4.1) * 43758.5453);
+      float deep = smoothstep(1.0, 16.0, dr);
+      vec3 soilC = mix(mix(vec3(0.55, 0.38, 0.24), vec3(0.66, 0.48, 0.30), lh),
+                       mix(vec3(0.42, 0.30, 0.27), vec3(0.53, 0.40, 0.34), lh), deep);
+      soilC = mix(soilC, soilC * 0.74, step(0.8, lh));               // now and then a dark layer
+      soilC = mix(soilC, vec3(0.74, 0.62, 0.46), step(lh, 0.12) * 0.6); // ... or a pale, sandy one
+      soilC *= mix(1.12, 0.84, smoothstep(0.0, 1.0, lf));           // lit along the top of each layer
+      soilC *= 1.0 + 0.08 * (1.0 - smoothstep(0.0, 0.07, lf));
+      // rich dark topsoil right under the grass
+      soilC = mix(vec3(0.37, 0.27, 0.2), soilC, smoothstep(0.85, 1.25, dr + wav * 1.5));
+      float lineK = step(0.32, qNoise(vec2(ang * 40.0, layer * 3.1)));  // broken, hand-drawn lines
+      // (no layer lines above the first layer, where the layers would stand on end)
+      float layerInk = (edgeLine(lf, 1.5) + edgeLine(lf - 1.0, 1.5)) * lineK * step(1.0, dr) * smoothstep(0.15, 0.6, uy);
+
+      // ---- stones stuck in the earth (more of them deeper down)
+      vec2 sq = vec2(ang * 25.0 * 0.55, y * 1.0);
+      vec2 si = floor(sq);
+      float sh = fract(sin(dot(si, vec2(41.3, 289.1))) * 43758.5453);
+      vec2 sf = fract(sq) - 0.5 + (vec2(fract(sh * 7.3), fract(sh * 13.1)) - 0.5) * 0.3;
+      float has = step(mix(0.94, 0.88, deep), sh) * step(1.3, dr);
+      float stoneD = length(sf * vec2(1.0, 1.5)) - (0.17 + 0.1 * fract(sh * 29.0));
+      float stone = (1.0 - crisp(stoneD)) * has;
+      vec3 stoneC = vec3(0.72, 0.69, 0.76) * (0.9 + 0.15 * fract(sh * 3.7)) * mix(0.84, 1.08, smoothstep(-0.2, 0.2, sf.y));
+      soilC = mix(soilC, stoneC, stone);
+
+      // ---- dark, wet streaks where the waterfalls run down
+      float wet = 0.0;
+      for (int i = 0; i < ${falls.length}; i++) {
+        float da = atan(sin(ang - uFall[i].x), cos(ang - uFall[i].x));
+        wet = max(wet, exp(-pow(da / uFall[i].y, 2.0)));
+      }
+      soilC = mix(soilC, soilC * vec3(0.62, 0.66, 0.74), wet * smoothstep(0.3, 1.2, dr) * 0.85);
+
+      vec3 c = soilC;
+      // stone outlines thin out with distance so far away they don't read as holes
+      float far = smoothstep(18.0, 60.0, length(cameraPosition - vQWorld));
+      float ink = max(layerInk * 0.5 * (1.0 - stone), edgeLine(stoneD, 1.2) * has * (1.0 - far * 0.7));
+
+      // ---- the meadow rolls over the rim (same grass as on top)
+      float sGrass = 0.48 + wav - dr;
+      // no grass where the water runs over the rim: it is worn down to wet earth there
+      float worn = smoothstep(0.35, 0.7, wet);
+      float noLine = smoothstep(0.08, 0.35, wet);   // the edge line fades out before the notch
+      float grassK = crisp(sGrass) * (1.0 - worn);
+      if (grassK > 0.0) {
+        vec2 wxz = pow(abs(wn.xz), vec2(4.0));
+        vec3 gc = mix(qMeadow(vQWorld.xz, vQWorld.zy), qMeadow(vQWorld.xz, vQWorld.xy), wxz.y / (wxz.x + wxz.y + 1e-4));
+        gc *= mix(0.92, 1.0, smoothstep(0.45, 0.05, dr));
+        c = mix(c, gc, grassK);
+        ink *= 1.0 - grassK;
+      }
+      ink = max(ink, edgeLine(sGrass, 2.0) * (1.0 - noLine));
+      ink *= 1.0 - noLine * smoothstep(3.5, 1.5, dr);   // no lines at all right under the waterfalls
+      qInk = clamp(ink, 0.0, 1.0);
+      diffuseColor.rgb = c;
+    `,
+    postChunk: /* glsl */ `
+      outgoingLight = mix(outgoingLight, uInk * mix(vec3(1.0), uShadeTint, 0.5), qInk);
+    `,
+  });
+}

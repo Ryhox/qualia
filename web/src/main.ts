@@ -6,7 +6,6 @@ import { Post } from './render/post';
 import { CameraRig } from './camera/cameraRig';
 import { Sky } from './world/sky';
 import { Island } from './world/island';
-import { createGroundMaterial } from './world/ground';
 import { Water } from './world/water';
 import { Waterfalls } from './world/waterfall';
 import { DayCycle } from './world/dayCycle';
@@ -18,6 +17,7 @@ import { PropRegistry } from './props/registry';
 import { InputField } from './ui/inputField';
 import { SpeechBubble } from './ui/speechBubble';
 import { createDebugPanel } from './ui/debugPanel';
+import { TimeHud } from './ui/timeHud';
 import { worldState } from './engine/worldState';
 import { Bean } from './character/bean';
 
@@ -31,18 +31,18 @@ async function boot(): Promise<void> {
   const rig = new CameraRig(renderer.domElement, container.clientWidth / container.clientHeight);
   const post = new Post(container.clientWidth * renderer.getPixelRatio(), container.clientHeight * renderer.getPixelRatio());
 
-  const [sky, textures] = await Promise.all([Sky.load(`${BASE}textures/`), loadTextures(BASE)]);
+  const sky = new Sky();
+  const textures = await loadTextures(BASE);
   scene.add(sky.mesh);
   const models = await loadModels(BASE, textures);
 
   // ---------------------------------------------------------------- the island
-  const island = new Island(textures.rock);
-  island.top.material = createGroundMaterial(textures.grass, textures.ticks);
+  const island = new Island(textures);
   scene.add(island.group);
 
   const water = new Water(sky);
   scene.add(water.mesh);
-  const falls = new Waterfalls(renderer);
+  const falls = new Waterfalls(renderer, sky);
   scene.add(falls.group);
 
   // the premade map: hand-placed trees, stones and flower patches
@@ -60,7 +60,8 @@ async function boot(): Promise<void> {
   // the sun (moon at night): white, intensity 1 — the colour comes from the toon tints
   const sun = new DirectionalLight(0xffffff, 1);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  sun.shadow.mapSize.set(coarse ? 2048 : 4096, coarse ? 2048 : 4096);
   const sc = sun.shadow.camera;
   sc.left = -29;
   sc.right = 29;
@@ -84,6 +85,7 @@ async function boot(): Promise<void> {
     bubble.say('...');
   });
   createDebugPanel(day, post);
+  const hud = new TimeHud(uiRoot, (t) => day.set(t));
 
   // click on water -> a drop (the simulation reacts)
   const ray = new Raycaster();
@@ -109,9 +111,9 @@ async function boot(): Promise<void> {
     H = container.clientHeight;
     renderer.setSize(W, H);
     rig.resize(W / H);
+    sky.setView(rig.camera.fov, H * renderer.getPixelRatio());
     const pr = renderer.getPixelRatio();
     post.setSize(W * pr, H * pr);
-    G.uResolution.value.set(W * pr, H * pr);
   };
   window.addEventListener('resize', onResize);
   onResize();
@@ -130,6 +132,7 @@ async function boot(): Promise<void> {
     sun.target.position.set(0, 0, 0);
     sky.follow(rig.camera.position.x, rig.camera.position.y, rig.camera.position.z);
     bubble.update(dt, rig.camera, W, H);
+    hud.update(day.time, G.uTime.value);
     post.render(renderer, scene, rig.camera);
   });
 }

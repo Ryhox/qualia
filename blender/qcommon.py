@@ -69,7 +69,14 @@ def fbm3(p, octaves=4, lac=2.0, gain=0.5):
 
 # ------------------------------------------------------------- scene helpers
 def fresh_scene(name):
-    """Delete a scene of that name (and its objects), create it anew, make it active."""
+    """Delete a scene of that name (and its objects), create it anew, make it active.
+    In background mode (no window) the current scene is emptied and reused."""
+    if not bpy.context.window_manager.windows:
+        sc = bpy.context.scene
+        for o in list(sc.objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+        sc.name = name
+        return sc
     old = bpy.data.scenes.get(name)
     if old is not None:
         for o in list(old.objects):
