@@ -1,0 +1,139 @@
+@import '@fontsource/patrick-hand/400.css';
+
+:root {
+  --ink: #3a3a46;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #dde3ee;
+  font-family: 'Patrick Hand', cursive;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+#app canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- input */
+.qi-input {
+  position: absolute;
+  left: 50%;
+  bottom: 6.5vh;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.1em;
+  font-size: clamp(20px, 2.1vw, 30px);
+  color: var(--ink);
+  pointer-events: auto;
+  cursor: text;
+  white-space: pre;
+  max-width: 80vw;
+}
+
+.qi-input .qi-text {
+  opacity: 0.92;
+}
+
+.qi-input .qi-placeholder {
+  opacity: 0.8;
+}
+
+.qi-input .qi-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.15em;
+  margin-left: 0.55em;
+  background: var(--ink);
+  opacity: 0.85;
+  animation: qi-blink 1.05s steps(1) infinite;
+}
+
+.qi-input.has-text .qi-caret {
+  margin-left: 0.08em;
+}
+
+.qi-input input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+
+@keyframes qi-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.qi-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(6.5vh + 2.4em);
+  transform: translateX(-50%);
+  font-size: clamp(14px, 1.3vw, 18px);
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  white-space: nowrap;
+}
+
+.qi-hint.show {
+  opacity: 0.55;
+}
+
+/* ---------------------------------------------------------------- speech bubble */
+.qi-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  text-align: center;
+  color: var(--ink);
+  font-size: clamp(20px, 2.15vw, 32px);
+  line-height: 1.32;
+  max-width: min(46vw, 560px);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  white-space: pre-wrap;
+  will-change: transform, opacity;
+}
+
+.qi-bubble.show {
+  opacity: 1;
+}
+
+.qi-bubble svg {
+  display: block;
+  margin: 0.35em auto 0;
+  overflow: visible;
+}
+
+/* ---------------------------------------------------------------- debug */
+.lil-gui.root {
+  pointer-events: auto;
+}
