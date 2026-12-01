@@ -47,8 +47,14 @@ interface Checkpoint {
   guess?: number;
 }
 
-/** How often it looks (ms): straight from the disk on the dev server, from GitHub online. */
-const EVERY = import.meta.env.DEV ? 500 : 60_000;
+/** How often it looks at the disk on the dev server (ms). */
+const EVERY = 500;
+/** Online: the PC publishes this often (seconds) ... */
+const PUBLISHED = 5 * 60;
+/** ... and it takes a moment until it can be read. */
+const ARRIVES = 20;
+/** Never ask GitHub more often than this (seconds): it answers 60 times an hour. */
+const PATIENCE = 90;
 const STAGE: Record<string, string> = { language: 'training', voice: 'her voice' };
 const STATE: Record<State, string> = { waiting: 'not started', running: 'working on it', stopped: 'paused', done: 'done' };
 
@@ -185,7 +191,28 @@ function view(title: string, about: string, list: Checkpoint[], seed: number): s
 
 let shownFor = '';
 /** On the dev server the numbers come from the disk, online from what the PC last published. */
-const SOURCE = import.meta.env.DEV ? '/progress.json' : 'https://raw.githubusercontent.com/Ryhox/qualia/progress/progress.json';
+const SOURCES = import.meta.env.DEV
+  ? ['/progress.json']
+  : [
+      // always the newest; the second one is up to five minutes old, but answers without a limit
+      'https://api.github.com/repos/Ryhox/qualia/contents/progress.json?ref=progress',
+      'https://raw.githubusercontent.com/Ryhox/qualia/progress/progress.json',
+    ];
+
+async function read(): Promise<Report> {
+  let problem: unknown;
+  for (const source of SOURCES) {
+    try {
+      const answer = await fetch(source, { cache: 'no-store', headers: source.includes('api.github') ? { accept: 'application/vnd.github.raw+json' } : {} });
+      if (!answer.ok) throw new Error(String(answer.status));
+      return (await answer.json()) as Report;
+    } catch (err) {
+      problem = err;
+    }
+  }
+  throw problem;
+}
+
 /** "today, 09:32" */
 function clock(seconds: number, exact = false): string {
   const d = new Date(seconds * 1000);
@@ -204,12 +231,26 @@ function freshness(r: Report): string {
 
 /** Seconds until the news are old. */
 const OLD = 20 * 60;
+let timer = 0;
+let busyLooking = false;
+/** When to look again (ms since 1970). */
+let due = 0;
+
+/** Seconds until there should be something new. */
+function wait(now?: number): number {
+  if (import.meta.env.DEV) return EVERY / 1000;
+  const next = now === undefined ? 0 : now + PUBLISHED + ARRIVES - Date.now() / 1000;
+  return Math.max(PATIENCE, Math.min(next, PUBLISHED + ARRIVES));
+}
 
 async function look(): Promise<void> {
+  if (busyLooking) return;
+  busyLooking = true;
+  window.clearTimeout(timer);
+  let seen: number | undefined;
   try {
-    const answer = await fetch(SOURCE, { cache: 'no-store' });
-    if (!answer.ok) throw new Error(String(answer.status));
-    const r = (await answer.json()) as Report;
+    const r = await read();
+    seen = r.now;
     const html = [view('once', 'for all three models', shared(r), 41), ...r.models.map((m) => view(m.size, '', own(m, r), 97 + parseInt(m.size, 10)))].join('');
     if (html !== shownFor) $('models').innerHTML = shownFor = html;
     if ($('fresh').innerHTML !== freshness(r)) $('fresh').innerHTML = freshness(r);
@@ -222,9 +263,16 @@ async function look(): Promise<void> {
     $('fresh').replaceChildren();
     $('live').textContent = import.meta.env.DEV ? 'no connection to the dev server' : 'no news from the PC yet';
   }
-  window.setTimeout(() => void look(), EVERY);
+  busyLooking = false;
+  const seconds = wait(seen);
+  due = Date.now() + seconds * 1000;
+  timer = window.setTimeout(() => void look(), seconds * 1000);
 }
 void look();
+// a tab in the background sleeps: catch up as soon as it is looked at again
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() >= due) void look();
+});
 
 // the pencil lines boil like drawings do
 const turbulence = document.querySelector('#boil feTurbulence')!;
