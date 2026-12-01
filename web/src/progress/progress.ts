@@ -126,10 +126,10 @@ function view(title: string, about: string, list: Checkpoint[], seed: number): s
 }
 
 let shownFor = '';
-/** On the dev server the numbers come from the disk, online from what the PC last sent. */
-const SOURCE = import.meta.env.DEV ? '/progress.json' : '/api/progress';
-/** Seconds until the PC counts as switched off. */
-const ASLEEP = 90;
+/** On the dev server the numbers come from the disk, online from what the PC last published. */
+const SOURCE = import.meta.env.DEV ? '/progress.json' : 'https://raw.githubusercontent.com/Ryhox/qualia/progress/progress.json';
+/** Seconds until the news are old. */
+const OLD = 20 * 60;
 
 async function look(): Promise<void> {
   try {
@@ -141,11 +141,11 @@ async function look(): Promise<void> {
     const busy = r.models.flatMap((m) => m.stages.filter((s) => s.state === 'running').map((s) => `${m.size} ${STAGE[s.name]}`));
     if (r.generated.state === 'running') busy.unshift(`writing dialogues, ${number(r.generated.perMinute)} lines a minute`);
     const away = Date.now() / 1000 - r.now;
-    $('live').textContent = away > ASLEEP ? `the PC is off, last seen ${duration(away)} ago` : busy.join(', ') || 'nothing is running right now';
+    $('live').textContent = away > OLD ? `last news ${duration(away)} ago` : busy.join(', ') || 'nothing is running right now';
   } catch {
     $('live').textContent = import.meta.env.DEV ? 'no connection to the dev server' : 'no news from the PC yet';
   }
-  window.setTimeout(() => void look(), import.meta.env.DEV ? EVERY : EVERY * 3);
+  window.setTimeout(() => void look(), import.meta.env.DEV ? EVERY : EVERY * 20);
 }
 void look();
 

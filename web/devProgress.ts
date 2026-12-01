@@ -1,12 +1,12 @@
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { loadEnv, type Plugin } from 'vite';
+import { publish } from './devPublish';
 
 /**
  * localhost:5173/progress — how far she is. Everything is read from what the
- * training writes; nothing is made up. With PROGRESS_URL and PROGRESS_SECRET in
- * web/.env.local, the same numbers are sent to the published site (api/progress.ts)
- * for as long as the dev server runs.
+ * training writes; nothing is made up. With PROGRESS_PUSH=1 in web/.env.local, the
+ * same numbers are published while the dev server runs (see devPublish.ts).
  */
 interface Event {
   at: number;
@@ -22,8 +22,6 @@ interface Event {
 
 const SIZES = ['6M', '30M', '60M'];
 const STAGES = ['language', 'voice'];
-/** How often the published site gets news (ms). */
-const SEND_EVERY = 20_000;
 /** Seconds without news until something counts as stopped. */
 const SILENT = 240;
 /** The window of the current recipe; runs with another one are old versions. */
@@ -70,7 +68,7 @@ function stage(name: string, all: Event[]) {
   };
 }
 
-/** What the model has to pass before it counts (the list in CLAUDE.md), as the test writes it. */
+/** What the model has to pass before it counts, as the test writes it. */
 interface Test {
   at: number;
   checked: number;
@@ -166,25 +164,9 @@ export function devProgress(): Plugin {
     apply: 'serve',
     configureServer(server) {
       const env = loadEnv('development', join(root, 'web'), 'PROGRESS_');
-      if (env.PROGRESS_URL && env.PROGRESS_SECRET) {
-        let failed = false;
-        const send = async () => {
-          try {
-            const r = await fetch(env.PROGRESS_URL, {
-              method: 'POST',
-              headers: { 'content-type': 'application/json', authorization: `Bearer ${env.PROGRESS_SECRET}` },
-              body: JSON.stringify(report()),
-            });
-            if (!r.ok) throw new Error(String(r.status));
-            failed = false;
-          } catch (err) {
-            if (!failed) server.config.logger.warn(`progress could not be sent: ${err instanceof Error ? err.message : String(err)}`);
-            failed = true;
-          }
-        };
-        const timer = setInterval(() => void send(), SEND_EVERY);
-        server.httpServer?.once('close', () => clearInterval(timer));
-        void send();
+      if (env.PROGRESS_PUSH === '1') {
+        const stop = publish(root, report, (text) => server.config.logger.warn(text));
+        server.httpServer?.once('close', stop);
       }
       server.middlewares.use((req, res, next) => {
         const path = req.url?.split('?')[0];
