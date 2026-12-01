@@ -6,7 +6,7 @@ import { execFile } from 'node:child_process';
  * Nothing else is ever pushed, and no local branch or file is touched.
  */
 const BRANCH = 'refs/heads/progress';
-/** At most this often (ms), and only if something changed. */
+/** This often (ms), also without news: the page shows when it last heard from the PC. */
 const EVERY = 5 * 60_000;
 /** Longer than this (seconds) without an update was a break, not a rhythm. */
 const BREAK = 20 * 60;
@@ -40,27 +40,20 @@ function rhythm(times: number[]): number | undefined {
 
 /** Returns what stops it. */
 export function publish(root: string, report: () => object, problem: (text: string) => void): () => void {
-  let sent = '';
   let times: number[] = [];
   let failed = false;
   let busy = false;
   const look = async () => {
     if (busy) return;
     busy = true;
-    const now = report();
-    // the time alone is no news
-    const news = JSON.stringify({ ...now, now: 0 });
-    if (news !== sent) {
-      try {
-        const at = [...times, Date.now() / 1000].slice(-REMEMBER);
-        await push(root, JSON.stringify({ ...now, every: rhythm(at) }));
-        times = at;
-        sent = news;
-        failed = false;
-      } catch (err) {
-        if (!failed) problem(`progress could not be published: ${err instanceof Error ? err.message : String(err)}`);
-        failed = true;
-      }
+    try {
+      const at = [...times, Date.now() / 1000].slice(-REMEMBER);
+      await push(root, JSON.stringify({ ...report(), every: rhythm(at) }));
+      times = at;
+      failed = false;
+    } catch (err) {
+      if (!failed) problem(`progress could not be published: ${err instanceof Error ? err.message : String(err)}`);
+      failed = true;
     }
     busy = false;
   };
