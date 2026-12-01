@@ -38,11 +38,38 @@ h1 {
   line-height: 1.15;
 }
 
+nav {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+#fresh {
+  text-align: right;
+}
+
+#fresh b,
+#fresh span {
+  display: block;
+}
+
+#fresh b {
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+}
+
+#fresh span {
+  color: var(--faint);
+  font-size: 17px;
+}
+
 .back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 14px -4px;
+  margin-left: -4px;
   padding: 4px;
   color: var(--ink);
   font-size: 22px;

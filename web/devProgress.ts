@@ -1,7 +1,7 @@
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { loadEnv, type Plugin } from 'vite';
-import { publish } from './devPublish';
+import { publish } from './devPublish.ts';
 
 /**
  * localhost:5173/progress — how far she is. Everything is read from what the

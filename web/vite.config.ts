@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { devProgress } from './devProgress';
+import { devProgress } from './devProgress.ts';
 
 // Pure static build -> deployable to Vercel as-is (set the project root to /web).
 export default defineConfig({

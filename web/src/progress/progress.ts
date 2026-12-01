@@ -20,6 +20,8 @@ interface Model {
 interface Report {
   /** When this was true (seconds). */
   now: number;
+  /** Seconds between updates on average (only in what is published). */
+  every?: number;
   generated: { lines: number; target: number; perMinute: number; state: State; left?: number };
   tokenizer: { vocab: number } | null;
   models: Model[];
@@ -36,7 +38,8 @@ interface Checkpoint {
   facts: string[];
 }
 
-const EVERY = 3000;
+/** How often it looks (ms): straight from the disk on the dev server, from GitHub online. */
+const EVERY = import.meta.env.DEV ? 500 : 60_000;
 const STAGE: Record<string, string> = { language: 'training', voice: 'her voice' };
 const STATE: Record<State, string> = { waiting: 'not started', running: 'working on it', stopped: 'paused', done: 'done' };
 
@@ -128,6 +131,22 @@ function view(title: string, about: string, list: Checkpoint[], seed: number): s
 let shownFor = '';
 /** On the dev server the numbers come from the disk, online from what the PC last published. */
 const SOURCE = import.meta.env.DEV ? '/progress.json' : 'https://raw.githubusercontent.com/Ryhox/qualia/progress/progress.json';
+/** "today, 09:32" */
+function clock(seconds: number, exact = false): string {
+  const d = new Date(seconds * 1000);
+  const time = d.toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', ...(exact ? { second: '2-digit' } : {}), hourCycle: 'h23' });
+  const day = d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString('en', { month: 'short', day: 'numeric' });
+  return `${day}, ${time}`;
+}
+
+/** How fresh the numbers are. */
+function freshness(r: Report): string {
+  // on the dev server the seconds run: every one is a new look at the disk
+  if (import.meta.env.DEV) return `<b>${clock(r.now, true)}</b>`;
+  const every = r.every ? `${duration(r.every)} on average` : '5 min';
+  return `<b>${clock(r.now)}</b><span>updates about every ${every}</span>`;
+}
+
 /** Seconds until the news are old. */
 const OLD = 20 * 60;
 
@@ -138,14 +157,16 @@ async function look(): Promise<void> {
     const r = (await answer.json()) as Report;
     const html = [view('once', 'for all three models', shared(r), 41), ...r.models.map((m) => view(m.size, '', own(m), 97 + parseInt(m.size, 10)))].join('');
     if (html !== shownFor) $('models').innerHTML = shownFor = html;
+    if ($('fresh').innerHTML !== freshness(r)) $('fresh').innerHTML = freshness(r);
     const busy = r.models.flatMap((m) => m.stages.filter((s) => s.state === 'running').map((s) => `${m.size} ${STAGE[s.name]}`));
     if (r.generated.state === 'running') busy.unshift(`writing dialogues, ${number(r.generated.perMinute)} lines a minute`);
     const away = Date.now() / 1000 - r.now;
     $('live').textContent = away > OLD ? `last news ${duration(away)} ago` : busy.join(', ') || 'nothing is running right now';
   } catch {
+    $('fresh').replaceChildren();
     $('live').textContent = import.meta.env.DEV ? 'no connection to the dev server' : 'no news from the PC yet';
   }
-  window.setTimeout(() => void look(), import.meta.env.DEV ? EVERY : EVERY * 20);
+  window.setTimeout(() => void look(), EVERY);
 }
 void look();
 

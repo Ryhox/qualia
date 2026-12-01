@@ -8,6 +8,9 @@ import { execFile } from 'node:child_process';
 const BRANCH = 'refs/heads/progress';
 /** At most this often (ms), and only if something changed. */
 const EVERY = 5 * 60_000;
+/** Longer than this (seconds) without an update was a break, not a rhythm. */
+const BREAK = 20 * 60;
+const REMEMBER = 20;
 /** Vercel must not build this branch; it looks for this in the folder the site is in. */
 const NO_BUILD = JSON.stringify({ git: { deploymentEnabled: { progress: false } } });
 
@@ -29,9 +32,16 @@ async function push(root: string, report: string): Promise<void> {
   await git(root, ['push', '--force', '--quiet', 'origin', `${commit}:${BRANCH}`]);
 }
 
+/** Seconds between updates on average, breaks left out (undefined: too few to tell). */
+function rhythm(times: number[]): number | undefined {
+  const gaps = times.slice(1).map((t, i) => t - times[i]).filter((g) => g < BREAK);
+  return gaps.length > 2 ? gaps.reduce((a, b) => a + b, 0) / gaps.length : undefined;
+}
+
 /** Returns what stops it. */
 export function publish(root: string, report: () => object, problem: (text: string) => void): () => void {
   let sent = '';
+  let times: number[] = [];
   let failed = false;
   let busy = false;
   const look = async () => {
@@ -42,7 +52,9 @@ export function publish(root: string, report: () => object, problem: (text: stri
     const news = JSON.stringify({ ...now, now: 0 });
     if (news !== sent) {
       try {
-        await push(root, JSON.stringify(now));
+        const at = [...times, Date.now() / 1000].slice(-REMEMBER);
+        await push(root, JSON.stringify({ ...now, every: rhythm(at) }));
+        times = at;
         sent = news;
         failed = false;
       } catch (err) {
