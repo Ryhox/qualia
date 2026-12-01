@@ -53,6 +53,8 @@ const EVERY = 500;
 const PUBLISHED = 5 * 60;
 /** ... and it takes a moment until it can be read. */
 const ARRIVES = 20;
+/** An answer that takes longer (ms) does not come. */
+const GIVE_UP = 15_000;
 /** Never ask GitHub more often than this (seconds): it answers 60 times an hour. */
 const PATIENCE = 90;
 const STAGE: Record<string, string> = { language: 'training', voice: 'her voice' };
@@ -149,7 +151,7 @@ function own(m: Model, r: Report): Checkpoint[] {
 
 const MARK: Record<State, string> = {
   waiting: '',
-  running: '',
+  running: '<path d="M8 24l2-7 9-9 5 5-9 9z"/>',
   stopped: '<path d="M12 10v12M20 10v12"/>',
   done: '<path d="M9 17l5 6L24 10"/>',
 };
@@ -203,7 +205,7 @@ async function read(): Promise<Report> {
   let problem: unknown;
   for (const source of SOURCES) {
     try {
-      const answer = await fetch(source, { cache: 'no-store', headers: source.includes('api.github') ? { accept: 'application/vnd.github.raw+json' } : {} });
+      const answer = await fetch(source, { cache: 'no-store', signal: AbortSignal.timeout(GIVE_UP), headers: source.includes('api.github') ? { accept: 'application/vnd.github.raw+json' } : {} });
       if (!answer.ok) throw new Error(String(answer.status));
       return (await answer.json()) as Report;
     } catch (err) {
