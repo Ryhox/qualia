@@ -1,13 +1,23 @@
 /**
- * Minimal world engine state for Phase 1: an event bus and the time of day.
- * Phase 2 extends this with object properties, body state and pain.
+ * The world engine's event bus and the time of day. Things and their physics
+ * are in things.ts, her body in body.ts, her mind in ../mind.
  */
 export type WorldEvent =
   | 'time'
   | 'night_came'
   | 'day_came'
   | 'object_added'
+  | 'object_removed'
   | 'objects_cleared'
+  | 'seen'
+  | 'touched'
+  | 'ate'
+  | 'opinion'
+  | 'emotion'
+  | 'asks'
+  | 'named'
+  | 'hurt'
+  | 'dressed'
   | 'player_said';
 
 type Handler = (payload: Record<string, unknown>) => void;

@@ -1,8 +1,8 @@
 # Projekt: Ein kleiner KI-Charakter in einer leeren Welt
 
 > **An Claude:** Das ist das komplette Projekt-Briefing. Lies es ganz, bevor du anfängst.
-> Arbeite **Phase für Phase** (siehe Roadmap ganz unten) und **starte mit Phase 1 (die 3D-Welt)**.
-> Das Stil-Referenzbild liegt unter `reference/stil.png` – schau es dir genau an, es ist der Maßstab für den Look.
+> Arbeite **Phase für Phase** (Reihenfolge und aktueller Stand: Roadmap ganz unten).
+> Das Stil-Referenzbild liegt unter `reference/stil.webp` – schau es dir genau an, es ist der Maßstab für den Look.
 > Nach jeder Phase: kurz zeigen, was läuft (Dev-Server starten, Screenshot), dann auf mein OK warten.
 
 ---
@@ -17,45 +17,49 @@ Ich rede mit ihr über ein Textfeld. Ich bringe ihr Dinge bei, zeige ihr Objekte
 - Sie **erinnert sich** an das, was ich ihr sage und was sie erlebt hat, und bezieht sich später darauf.
 - Sie **fragt nach**, wenn sie etwas nicht kennt.
 - Sie kann **Schmerz** erfahren: manche Dinge in der Welt tun weh (spitz, heiß …), und sie lernt das.
-- Sie redet **einfach, kindlich** – das ist gewollt und passt zum Charakter. Beispiel: *„A flower…? It's beautiful! What is it for?"*
+- Sie redet **natürlich, frech und poetisch** – keine Kindersprache, nicht tsundere (Details: 8.5). Wenig Wissen heißt nicht Kindersprache.
+- **Nichts an ihrem Innenleben ist hardcodiert:** Was sie tut, erwartet, mag und fühlt, wird gelernt. Fest sind nur Physik, Körper, Reflexe und wie ein Gefühl *aussieht*.
+- **Keine Meinung ohne AI:** Bevor das Sprachmodell da ist, hat sie keine Vorlieben. Und nie eine Meinung über etwas, das sie nicht kennt – dann ist es „something", und sie fragt.
 
 Die Gesprächssprache mit ihr ist **Englisch** (das Modell wird auf Englisch trainiert).
 
 ## 2. Harte Regeln (nicht verhandelbar)
 
-- **Kein vortrainiertes LLM** (kein GPT, Llama, Qwen, …) und **keine externen KI-APIs**.
+- **Kein vortrainiertes LLM in ihr** (kein GPT, Llama, Qwen, …) und **keine externen KI-APIs** zur Laufzeit.
+- Ausnahme nur für **Trainingsdaten, offline:** Claude schreibt einen Kern an Dialogen, ein offenes LLM (Apache 2.0 o. ä.) vervielfacht sie. In ihr selbst steckt davon nichts.
 - Ein **eigenes, kleines GPT-artiges Transformer-Modell**, von Grund auf trainiert (zufällig initialisierte Gewichte).
 - Ihre Antworten werden **vom Modell generiert** – keine Antwort-Templates, keine Regel-Antworten, keine Auswahl aus vorgefertigten Sätzen.
 - Ihr **Wissen über die Welt kommt aus ihrem Gedächtnis** (IndexedDB), nicht aus dem Modell. Das Modell kann nur Sprache.
 - Alles läuft **lokal im Browser** (WebGPU, WASM als Fallback). Kein GPU-Server.
 - Hosting: **Vercel, kostenlos** – also ein rein statischer Build.
-- Für die *Welt* (Physik, Objekte, Schmerz-Events, Animationen) sind normale Regeln/Code völlig okay – die Regel „kein Scripting" gilt nur für das, was sie **sagt**.
+- Für die *Welt* (Physik, Objekte, Schmerz als Körperreaktion, Animationen) sind normale Regeln/Code okay. „Kein Scripting" gilt für alles, was sie **sagt, will, glaubt, mag und fühlt**.
 
 ## 3. Gesamtarchitektur
 
 ```
 Ich tippe ──► Prompt-Builder ◄── Gedächtnis (IndexedDB)
                   ▲    ▲
-                  │    └── Körperzustand (pain, fear, happy, tired, curious)
+                  │    └── Körperzustand (pain, fear, happy, tired, curious, hungry)
                   └─────── Welt-Engine (Objekte, Eigenschaften, Events, Tageszeit)
                   │
                   ▼
-          Tokenizer (BPE, ~4096) ──► Mini-Transformer (WebGPU) ──► Text
+          Tokenizer (BPE, ~8192) ──► Transformer ~60M (WebGPU) ──► Emotion + Text
                                                                     │
                                      Sprechblase über ihrem Kopf ◄──┘
                                      + neue Erinnerungen speichern
 ```
 
 Saubere Trennung:
-- **Welt-Engine** = was passiert (Simulation, deterministisch, in TS).
+- **Welt-Engine** (`/engine`) = was passiert: Physik, Dinge, Körper.
+- **Geist** (`/mind`) = kleine Netze ab Zufallsgewichten, die live im Browser lernen: Vorhersage und Wille.
 - **Gedächtnis** = was sie weiß und erlebt hat.
 - **Modell** = wie sie es in Worte fasst.
 
 ## 4. Tech-Stack & Ordnerstruktur
 
 - **Web:** Vite + TypeScript (strict) + Three.js (vanilla, kein React nötig). Statischer Build → Vercel.
-- **Gedächtnis:** IndexedDB (über `idb` oder `Dexie`).
-- **Inferenz:** zuerst `onnxruntime-web` mit WebGPU-Execution-Provider (WASM-Fallback). Später optional eigene WebGPU-Kernels.
+- **Gedächtnis:** IndexedDB (`engine/storage.ts`).
+- **Inferenz:** eigener Code, **kein `onnxruntime-web`**: WebGPU (`ai/gptGpu.ts`) und Prozessor als Fallback (`ai/gptCpu.ts`), beide mit KV-Cache und ganzzahligen Gewichten (4/8 bit). Beide müssen dasselbe rechnen (`speedtest.ts` prüft das).
 - **Training:** Python + PyTorch, lokal auf meinem PC oder kostenlos auf Colab/Kaggle.
 - **Charakter (später):** VRM-Modell über `@pixiv/three-vrm` (siehe 5.7).
 
@@ -67,19 +71,22 @@ Saubere Trennung:
     /props       tree, stone, flower, … (prozedural)
     /character   placeholder, vrmLoader, animations, lookAt, movement
     /ui          inputField, speechBubble
-    /engine      worldState, objects, properties, events, body
-    /memory      db, store, retrieval
-    /ai          tokenizer, model, promptBuilder, sampler
-  /public/models   model.onnx, tokenizer.json
+    /engine      worldState, things, body, storage
+    /mind        mind, foresight, will, percept, kinds, episodes, report
+    /memory      memory, parse, facts, conversation, happenings, retrieval, backup
+    /ai          nn (eigene kleine Netze), promptBuilder, später: tokenizer, model, sampler
+    /draw        Zeichenblatt, gezeichnete Dinge, Emotes
+  /public/models   model-60m.bin, model-30m.bin, model-6m.bin, tokenizer.json
 /training
-  datagen.py  tokenizer.py  model.py  train.py  export_onnx.py  sample.py
+  datagen.py  filter.py  tokenizer.py  model.py  train.py  export_weights.py  sample.py
+  /dialogues   voice_01.jsonl, … (der geschriebene Kern)
 /reference
-  stil.png
+  stil.webp
 ```
 
 ---
 
-## 5. Die 3D-Welt (PHASE 1 – hier anfangen)
+## 5. Die 3D-Welt (Phase 1, gebaut)
 
 ### 5.1 Der Look – das Wichtigste
 
@@ -166,11 +173,11 @@ Aussehen wie im Bild: langes, sehr helles (fast weißes/blondes) Haar, dunkle Sc
 
 ### 5.9 Lebendige Details
 
-Wind in Gras/Bäumen/Blumen, driftende Wolken, fließendes Wasser, Wasserfall-Nebel, nachts ein paar Glühwürmchen, gelegentlich ein vorbeiwehendes Blütenblatt. Sound später.
+Wind in Gras/Bäumen/Blumen, driftende Wolken, fließendes Wasser, Wasserfall-Nebel, gelegentlich ein vorbeiwehendes Blütenblatt. Sound später.
 
 ### 5.10 Performance
 
-Ziel: 60 fps auf einem normalen Laptop (integrierte Grafik), auch auf dem Handy brauchbar. Instancing, low-poly, eine Schatten-Kaskade oder weiche Blob-Schatten, Pixel-Ratio begrenzen. Das Modell braucht später auch noch GPU-Zeit.
+Ziel: 60 fps auf einem normalen Laptop (integrierte Grafik), auch auf dem Handy brauchbar. Instancing, low-poly, eine Schatten-Kaskade oder weiche Blob-Schatten, Pixel-Ratio begrenzen. Das Modell braucht später auch noch GPU-Zeit (während sie antwortet: 30 fps und weniger Auflösung auf dem Handy).
 
 ### Phase 1 ist fertig, wenn …
 
@@ -184,119 +191,206 @@ Ziel: 60 fps auf einem normalen Laptop (integrierte Grafik), auch auf dem Handy 
 
 ---
 
-## 6. Welt-Engine, Körper & Schmerz (Phase 2)
+## 6. Welt-Engine, Körper & Geist (Phase 2)
 
-- **Objekte haben Eigenschaften:** z. B. `{ name: "cactus", sharp: true }`, `{ name: "fire", hot: true }`, `soft`, `wet`, `cold`, `smells`, `edible` …
-- **Events:** `seen`, `touched`, `hurt`, `told`, `ate`, `night_came`, …
-- **Schmerz kommt aus der Simulation:** Berührt sie etwas `sharp`/`hot` → `hurt`-Event, `pain` steigt. Das ist Welt-Physik, keine geskriptete Antwort.
-- **Körperzustand:** `pain`, `fear`, `happy`, `curious`, `tired` (0–1), klingen über Zeit ab. Nachts steigt `tired`.
-- **Zwei Wege, zu lernen, dass etwas wehtut:**
-  - *Erfahrung:* „I touched the cactus. It hurt me." → starke Erinnerung.
-  - *Erzählt bekommen:* „fire is hot, it hurts" → schwächerer Glaube, bis sie es selbst erlebt.
-- **Verallgemeinerung macht die Engine, nicht das Modell:** nach 2+ schmerzhaften Erfahrungen mit `sharp` speichert die Engine die Regel „sharp things hurt" als gelernte Überzeugung.
-- Sie meidet Dinge, die ihr wehgetan haben (Bewegungs-Logik liest das Gedächtnis).
+**Fest (Physik und Körper):**
+- **Dinge haben Eigenschaften:** `soft, sharp, hot, cold, wet, sticky, smells nice, sweet, sour, bitter, salty, edible`. Auch Bäume, Steine, Blumen und der Teich sind Dinge, die ihr anfangs fremd sind.
+- **Sinne:** Augen (`sharp`, `wet`), Nähe (+ `hot`, Geruch), Berührung (+ `soft`, `cold`, `sticky`), Mund (+ Geschmack). Was ein Sinn nicht hergibt, weiß sie nicht. Was sie nie gesehen hat, existiert für sie nicht.
+- **Körper (0–1):** `pain, fear, happy, curious, tired, hungry` plus Spuren `wet, cold, sticky`. Angeborene Bedürfnisse: Hunger, Müdigkeit, Neugier stillen, Schmerz vermeiden.
+- **Events:** `seen, touched, ate, hurt, asks, named, dressed, emotion, opinion, …`, später `told`.
+
+**Gelernt (Netze ab Zufallsgewichten, live im Browser):**
+- **Vorhersage** (`foresight`): 5 Netze sagen voraus, was beim Anfassen/Essen passiert. Uneinigkeit = Unwissen = Neugier.
+- **Wille** (`will`): Q-Learning über alles, was sie gerade tun könnte (stehen, gehen, sitzen, schlafen, hüpfen, anfassen, essen, fragen, zurückweichen). Im Schlaf übt sie Erlebtes.
+- **Verallgemeinerung** („sharp things hurt") wird aus den Netzen *ausgelesen*, nicht gezählt.
+- **Angst** nur vor dem, was sie sicher als schmerzhaft erwartet.
+
+**Erfahren vs. erzählt:** Erlebtes zählt voll, Erzähltes (`Mind.hear`) deutlich schwächer.
+
+**Meinungen und Emotionen** kommen ausschließlich vom Sprachmodell:
+- Meinung nur über `Mind.formOpinion`, nur bei Dingen, deren Namen sie kennt und die sie erlebt hat.
+- Emotion als eigenes, unsichtbares Token pro Antwort (`character/emotions.ts`). Kein Wort darf eine Emotion auslösen. Fest ist nur das Bild dazu.
+- Körpereffekte (Aua-Sterne, Schweiß, Schnee, Tropfen, Zzz, ?, !) zeigen nur den Körper.
 
 ## 7. Gedächtnis (Phase 3)
 
-IndexedDB, strukturiert – **kein Embedding-Modell** (das wäre vortrainiert), sondern symbolische Suche.
+IndexedDB, strukturiert – **kein Embedding-Modell**, sondern symbolische Suche.
 
-Stores:
-- `objects` – Name, Eigenschaften, Fakten, Quelle (`told`/`experienced`), Stärke, zuerst/zuletzt gesehen
-- `episodes` – Zeitstempel, Event-Typ, beteiligte Objekte, kurzer Satz („I touched the cactus. It hurt.")
-- `beliefs` – gelernte Regeln („sharp things hurt")
-- `places` – Orte in ihrer Welt (später)
-- `conversation` – Chat-Verlauf
-
-**Fakten aus meinen Sätzen extrahieren:** einfacher Parser für Muster wie „X is Y", „X hurts", „this is a X", „X can Y". (Das ist Speicher-Logik, keine Antwort-Logik – erlaubt.)
-
-**Retrieval:** Für jede Antwort die relevantesten Erinnerungen holen – nach Namens-Treffer in meiner Nachricht, Objekten in ihrer Nähe, Aktualität und Stärke. Top-k, bis ein Token-Budget (~150 Tokens) voll ist.
-
-Export/Import des Gedächtnisses als JSON (Backup), Reset-Knopf.
+- **Erlebtes** (`/mind`): `kinds` (was sie von jeder Art Ding weiß, samt ihrem Wort dafür), `episodes` (was passiert ist). Regeln werden aus den Netzen ausgelesen (`mind/report.ts`).
+- **Gesagtes** (`/memory`): `facts` (Behauptungen über Dinge, über mich, über sie, über „sharp things"), `conversation` (Chat-Verlauf), `happenings` (was gerade eben passiert ist). Später: `places`.
+- **Parser** (`memory/parse.ts`): „this is a X", „it is called X", bloßes „X" als Antwort auf ihre Frage, „X is/can/hurts …", „sharp things hurt", „my name is …". Nur Speicher-Logik, nie Antwort-Logik. Was er nicht versteht, bleibt als Gespräch erhalten.
+- **Was „this/it" meint:** wonach sie gefragt hat, worüber wir gerade reden, was ich gerade gezeigt habe, womit sie sich beschäftigt.
+- **Erzählt vs. erlebt:** Ein Fakt ist `told`, bis sie es selbst herausfindet; dann `confirmed` oder `wrong`. Physisches geht schwach gewichtet an die Vorhersage (`Mind.hear`).
+- **Ohne Wort** heißt ein Ding so, wie es aussieht: „something small and red".
+- **Retrieval** (`memory/retrieval.ts`): Namens-Treffer, Thema, Sichtweite, Aktualität, Stärke; beste zuerst, ~150 Tokens.
+- **Prompt** (`ai/promptBuilder.ts`): das exakte Format aus 8.3.
+- Backup als JSON, Laden, Reset (zwei Klicks): F2 → memory.
 
 ## 8. Das Sprachmodell
 
-### 8.1 Architektur (~5,9M Parameter)
+### 8.1 Architektur (~60M Parameter)
 
-GPT-Decoder, bewusst simpel, damit der Export in den Browser einfach bleibt:
-- `vocab = 4096`, `d_model = 256`, `n_layer = 6`, `n_head = 4` (Head-Dim 64), `context = 512`
-- Pre-LayerNorm, GELU-MLP (4×), gelernte Positions-Embeddings, Weight-Tying (Embedding = Output)
-- Rechnung: Embeddings ~1,05M + Positionen ~0,13M + 6 × ~0,79M ≈ **5,9M**
-- Größe: ~12 MB (fp16) bzw. ~6 MB (int8)
-- Später testbar: 10–30M Parameter (z. B. `d_model 384`, 8 Layer) – läuft auch noch im Browser.
+GPT-Decoder, bewusst simpel:
+- `vocab = 8192`, `d_model = 768`, `n_layer = 8`, `n_head = 12` (Head-Dim 64), `context = 512`
+- Pre-LayerNorm, GELU-MLP (4×), gelernte Positions-Embeddings, Weight-Tying
+- Rechnung: Embeddings ~6,3M + Positionen ~0,4M + 8 × ~7,1M ≈ **63M**
+- Breit statt tief: weniger GPU-Aufrufe, das hilft auf dem Handy.
+- Größe: ~63 MB (int8), **~35 MB (4 bit, Ziel)**; mit Quantisierung im Blick trainieren.
+- **Kleinere Varianten** mit gleichem Tokenizer und Prompt-Format: 6M (256 × 5, auch Testlauf der ganzen Kette) und 30M (512 × 8) für schwächere Geräte. Größen in `ai/gpt.ts`.
+- **Speed-Test** (`/speedtest.html`, Zufallsgewichte, 4 bit): RTX 3050 Ti 60M 110 Tokens/s, 256 Tokens Prompt in 0,22 s; 6M auf dem Prozessor (Ryzen 6800H) 66 Tokens/s, Prompt 2,4 s. Handys sind noch nicht gemessen.
 
 ### 8.2 Tokenizer
 
-- Eigener **BPE-Tokenizer, ~4096 Tokens**, mit Byte-Fallback, trainiert auf meinem Datensatz (Hugging Face `tokenizers`).
-- **Keinen** GPT-Tokenizer verwenden: zu großes Vokabular → Embedding-Tabelle größer als das ganze Modell.
-- Unbekannte Wörter (z. B. „glimmerberry") werden in Teile zerlegt → sie kann neue Namen trotzdem lernen und wiederholen.
-- Spezial-Tokens: `[state]` `[memory]` `[event]` `[you]` `[her]` `<end>`.
-- Export als `tokenizer.json`. Der JS-Tokenizer muss **exakt** gleich tokenisieren wie der Python-Tokenizer → Paritäts-Test mit Beispielsätzen schreiben.
+- Eigener **BPE-Tokenizer, ~8192 Tokens**, mit Byte-Fallback, trainiert auf unserem Datensatz (Hugging Face `tokenizers`). Kein GPT-Tokenizer.
+- Unbekannte Wörter (z. B. „glimmerberry") werden zerlegt → sie kann neue Namen lernen und wiederholen.
+- Spezial-Tokens: `[memory]` `[event]` `[state]` `[you]` `[her]` `<end>` und je eins pro Emotion (`<none>`, `<love>`, `<pout>`, …, Liste in `character/emotions.ts`), dazu Tokens für Meinungen.
+- Der JS-Tokenizer muss **exakt** wie der Python-Tokenizer arbeiten → Paritäts-Test.
 
 ### 8.3 Prompt-Format (Training und Inferenz identisch!)
 
+Stabiles zuerst, Wechselndes zuletzt, damit der KV-Cache gültig bleibt. Das Gedächtnis kann gelesen werden, während ich noch tippe.
+
 ```
-[state] pain: high, fear: medium, time: evening
-[memory] cactus: sharp. cactus hurt me. flower: white, smells nice.
+[memory] cactus: sharp. it hurt me. you said it is green. your name is emanuel.
+[you] … 
+[her]<grin> …<end>
 [event] you show: cactus
-[you] do you want to touch it?
-[her] no! the cactus hurts. i do not touch it.<end>
+[state] pain: medium, fear: high, time: day, sees: cactus, something small and red
+[you] do you want to touch it again?
+[her]<grin> No, once was plenty. But I'd love to watch you try.<end>
 ```
 
-### 8.4 Datensatz (Phase 4) – das Herzstück
+Den Prompt erzeugt `ai/promptBuilder.ts`; die Trainingsdaten nutzen exakt dieses Format. `[event]` ist aus ihrer Sicht: „you" bin ich, „i/me" ist sie. Dinge ohne bekannten Namen heißen nach ihrem Aussehen.
 
-Mischung aus:
-1. **Einfache Sprache:** z. B. TinyStories (Hugging Face) als Basis für Grammatik/Satzbau. Filtern: Eigennamen von echten Orten/Personen, Länder, Marken raus.
-2. **Synthetische Gedächtnis-Dialoge** (eigener Generator `datagen.py`, sehr viel Variation), die genau das Format oben nutzen und folgendes beibringen:
-   - **Fakten aus `[memory]` in die Antwort kopieren** – das ist der wichtigste Trick, damit „sie sich erinnert".
-   - Viele **erfundene Fantasie-Wörter** als Objektnamen (glimmerberry, plonk, vessa …), damit das Modell lernt, Namen aus dem Gedächtnis zu übernehmen statt sich auf eigenes Wissen zu verlassen.
-   - **Nachfragen bei Unbekanntem:** steht ein Objekt nicht im Gedächtnis → „what is that? does it hurt?"
-   - **Schmerz & Gefühle:** „ouch! it hurts!", Meiden von Dingen, die wehgetan haben, Angst, Freude.
-   - **Körperzustand** beeinflusst den Ton (müde, glücklich, ängstlich).
-   - **Auf frühere Erlebnisse verweisen:** „i remember the flower. it was white."
-   - Zugeben, etwas nicht zu wissen: „i do not know. can you tell me?"
-3. Kein unnötiges Weltwissen: keine Geschichte, Länder, berühmten Personen, echten Ereignisse.
+### 8.4 Daten (Phase 4) – das Herzstück
 
-Ziel: einige zehn bis hundert Millionen Tokens. Generator deterministisch über Seed, damit reproduzierbar.
+Kein TinyStories (Kindersprache).
+1. **Alltagsdialoge** (z. B. SODA), für die allgemeine Sprache – Lizenz und Bedingungen vorher prüfen.
+2. **Gefilterte Erzähltexte** (z. B. gemeinfreie Romane), für die allgemeine Sprache.
+3. **Dialoge in ihrer Stimme** (~5–6 Mio. Tokens, eigener Trainingsschritt danach):
+   - Claude schreibt den Kern (`training/dialogues/*.jsonl`), als Vorbild, Test und letzter Trainingsschritt.
+   - Ein offenes 8B-LLM (Kaggle) vervielfacht auf ~100.000 Dialoge; `datagen.py` setzt Zustände, Erinnerungen und Fantasie-Namen ein (Seed, reproduzierbar).
+   - `filter.py` wirft raus: Widerspruch zum Gedächtnis, Weltwissen, Romantisches, Sternchen-Aktionen, Wiederholungen. Claude prüft Stichproben.
 
-### 8.5 Training (Phase 5)
+Was sie daraus lernt: Fakten aus `[memory]` nutzen statt raten; Unbekanntes erfragen; „I don't know"; Körperzustand färbt den Ton; Meinung aus Erlebtem bilden; Emotion passend zur Lage wählen. **Derselbe Satz kommt mit verschiedenen Zuständen und Emotionen vor**, damit kein Wort an ein Gefühl gekoppelt wird. Echte Namen, Orte und Marken filtern; ganz verhindern lässt sich durchsickerndes Weltwissen nicht.
 
-- PyTorch, AdamW, LR ~1e-3 mit Warmup + Cosine-Decay, Mixed Precision, Gradient-Clipping.
-- **Checkpoints speichern und fortsetzen können** (Modell, Optimizer, Schritt, Config).
-- Regelmäßig Beispiel-Antworten zu festen Test-Prompts ausgeben (Gedächtnis-Kopie, Schmerz, unbekanntes Objekt).
-- Läuft lokal auf meinem PC oder auf Colab/Kaggle. Ein 5M-Modell braucht ein paar Stunden.
-- `export_onnx.py`: Export nach ONNX (fp16, optional int8), plus `config.json`.
+### 8.5 Ihre Stimme (von mir bestätigt)
 
-### 8.6 Inferenz im Browser (Phase 6)
+- Natürliches, flüssiges Englisch, ein bis drei kurze Sätze. **Frech und poetisch**, offen und warm.
+- Frech = verspielt. **Nicht tsundere:** kein Leugnen, kein „hmph", sie sagt, was sie fühlt.
+- Poesie kommt aus ihrer kleinen Welt (Gras, Licht, Wolken, Wasser).
+- **Keine \*Aktionen\* im Text.** Gefühl zeigt sie über Emotion-Tokens.
+- Zuneigung ist warm und unschuldig, nie romantisch.
+- Beispiel: *„Do you feel lonely?" – „Mh, sometimes, when you're not around. The island gets so quiet I can hear the grass think."*
 
-- `onnxruntime-web` mit WebGPU, WASM-Fallback. Modell beim ersten Laden im Cache (Cache API) speichern.
+### 8.6 Training (Phase 5)
+
+- PyTorch, AdamW, Warmup + Cosine-Decay, Mixed Precision, Gradient-Clipping, **Checkpoints fortsetzbar**. Kaggle (2× T4) oder lokal (RTX 3050 Ti, 4 GB).
+- Reihenfolge: (1) allgemeine Sprache, (2) ihre ~100.000 Dialoge, (3) nur der geschriebene Kern. Ab (2) zählt der Loss nur auf ihren Antworten.
+- Erst 6M komplett durch die Kette, dann 60M mit demselben Code.
+- Feste Testgespräche mit Fantasiewörtern, die nie im Training vorkamen (Gedächtnis, Unbekanntes, Schmerz, Emotion).
+- `export_weights.py`: 4/8 bit im Format von `ai/gpt.ts` (eine Skala und ein Bias je Zeile), plus Config. Das PyTorch-Modell muss dieselbe Architektur haben (GELU in der tanh-Form, LayerNorm-eps 1e-5, Kopfbreite 64).
+
+### 8.7 Inferenz im Browser (Phase 6)
+
+- Eigene Engine (`ai/gptGpu.ts`, `ai/gptCpu.ts`), im Web Worker, **KV-Cache von Anfang an**. Modell über die Cache API speichern.
+- Gedächtnis schon verarbeiten, während ich tippe. Beim Start kurz messen und 60M, 30M oder 6M wählen; ohne WebGPU 6M auf dem Prozessor. Sie soll auf so gut wie jedem Gerät laufen.
+- Ziel: mindestens 8 Tokens/s (so schnell schreibt die Sprechblase).
 - Sampling: Temperatur ~0,8, Top-k 40, leichte Repetition-Penalty, max. ~60 Tokens, Stopp bei `<end>`.
-- Generierung in einem Web Worker, damit die 3D-Szene flüssig bleibt.
-- Tokens nacheinander in die Sprechblase streamen.
-- KV-Cache als spätere Optimierung.
+- Das erste Token ist die Emotion (→ Emote, nie als Text), danach streamt der Text in die Sprechblase.
+- Optional später: 6M als Draft-Modell (spekulatives Decoding).
 
 ## 9. Hosting auf Vercel
 
 - Vite-Build ist rein statisch → einfach das Repo mit Vercel verbinden, fertig.
-- Modell + Tokenizer liegen in `/public/models` (nur ein paar MB).
+- Modell + Tokenizer liegen in `/public/models` (~35 MB, nur beim ersten Besuch geladen).
 - Kostenloser Hobby-Plan reicht (ist für private, nicht-kommerzielle Projekte gedacht).
 - Alles läuft beim Nutzer im Browser → keine Serverkosten.
 
 ## 10. Realistische Grenzen (bewusst akzeptiert)
 
-- Sie redet einfach, wie ein kleines Kind. Kein Denken, keine langen Erklärungen. **Das ist okay und passt zu ihr.**
+- Kurze, natürliche Gespräche über ihre Welt – kein ChatGPT-Niveau, keine langen Gedankengänge.
 - Kleiner Kontext (512 Tokens) → nur eine Handvoll Erinnerungen pro Antwort.
 - Manchmal Unsinn oder Wiederholungen → Sampling-Tuning und besserer Datensatz helfen.
-- Schlussfolgerungen („Messer ist spitz → tut bestimmt weh") macht die Welt-Engine, nicht das Modell.
+- Schlussfolgerungen („Messer ist spitz → tut bestimmt weh") macht ihr Geist (Vorhersage-Netze), nicht das Sprachmodell.
+- Das Sprachmodell lernt im Browser nicht weiter; neues Wissen steckt im Gedächtnis und in den kleinen Netzen.
+- Gibt es nur wenig Essen in der Nähe, bleibt sie oft länger hungrig, bis sie es gelernt hat.
 - Ohne WebGPU (alte Browser) ist es langsamer.
 
 ## 11. Roadmap
 
-1. **3D-Welt & Look** ← *hier starten* (Abschnitt 5)
-2. **Welt-Engine:** Objekte, Eigenschaften, Events, Körperzustand, Schmerz, Charakter-Bewegung & Animationen
-3. **Gedächtnis:** IndexedDB, Fakten-Parser, Retrieval, Debug-Ansicht „was sie weiß"
-4. **Datensatz + Tokenizer** (Python)
-5. **Training** des 5M-Modells, Checkpoints, Test-Prompts
-6. **Browser-Inferenz** + alles verbinden (Prompt-Builder → Modell → Sprechblase → neue Erinnerungen)
-7. **Feinschliff:** echtes VRM-Modell, mehr Animationen, Sound, Deploy auf Vercel
+1. **3D-Welt & Look** (Abschnitt 5) – gebaut; Dinge werden gezeichnet (`/spawn` öffnet das Zeichenblatt), die Figur ist ein animiertes GLB
+2. **Welt-Engine, Körper & Geist** (Abschnitt 6) – gebaut, wartet auf mein OK
+3. **Gedächtnis** (Abschnitt 7) – gebaut, wartet auf mein OK
+4. **Speed-Test** – gebaut, am PC gemessen, Handy fehlt noch. Dann **Daten + Tokenizer** ← *hier sind wir, siehe 12*
+5. **Training:** erst 6M, dann 60M
+6. **Browser-Inferenz** + alles verbinden (Prompt-Builder → Modell → Emotion + Sprechblase → neue Erinnerungen)
+7. **Feinschliff:** VRM-Modell, mehr Animationen, Sound, Deploy auf Vercel
 
 Arbeitsweise: modular, TypeScript strict, kleine saubere Dateien, Kommentare auf Englisch. Bei größeren Design-Entscheidungen kurz fragen. Gib mir bei Code-Änderungen immer die **vollständigen Dateien**, keine Teil-Diffs.
+
+---
+
+## 12. Übergabe: hier weitermachen (Stand 30.11.2026)
+
+> **An Claude:** Sage ich „mach weiter", dann lies diesen Abschnitt, prüfe den Stand und mach beim ersten offenen Punkt weiter. Halte ihn aktuell und hake Erledigtes ab.
+
+**Ziel gerade:** ein **6M-Modell komplett durch die Kette** (Daten → Tokenizer → Training → Export → Browser), lokal auf der RTX 3050 Ti, ohne Kaggle und ohne 8B. Danach 60M mit demselben Code (dann erst Kaggle und 8B-Dialoge).
+
+**Freigegeben von mir:** PyTorch installieren, SODA laden, alles tun, was fürs 6M nötig ist. **Nicht freigegeben:** committen und pushen (mehrfach angeboten, noch nicht beantwortet; fast alles liegt nur lokal).
+
+### Fertig
+- [x] Phase 1–3, eigene GPT-Engine (`ai/gpt.ts`, `gptGpu.ts`, `gptCpu.ts`) und `/speedtest.html` (Handy noch nicht gemessen; WebGPU braucht HTTPS, z. B. über Vercel)
+- [x] Slash-Autofill (`ui/commands.ts`), Emotionen (`character/emotions.ts`)
+- [x] Tests: `web/tests/parse.ts` (40 Sätze) und `web/tests/life.ts` (Leben ohne 3D: `pain` oder `life <tage> <seed>`). Starten: `cd web`, `npx rolldown tests/parse.ts --format esm --platform node -o <tmp>.mjs`, dann `node <tmp>.mjs`
+- [x] SODA liegt in `training/data/soda/train.parquet` (689 MB, CC BY 4.0, Nennung nötig; von InstructGPT geschrieben)
+- [x] `training/dialogues/voice_01.jsonl`: 32 Dialoge, Stimme von mir bestätigt
+
+### New plan (Dec 1, replaces the recipe below)
+The first 6M model was bad. Before I see a model again it has to pass, in real conversations in the app:
+1. [ ] follows the conversation (she asks about the green thing, I say "grass?", she takes it as the answer)
+2. [ ] makes sense ("water is wet" gets an answer about water being wet)
+3. [ ] answers what was just said, plainly and first
+4. [ ] asks about things I spawn, on her own, without me typing
+5. [ ] knows what is around her (near, new, what she is doing)
+6. [ ] 2048 tokens of context, filled with the conversation and what happened in between, in order
+7. [ ] repeats new words correctly
+
+Decided: no SODA, no word replacement, no hardcoded word lists. Dialogues are written once for all sizes: by hand plus a local open model on the laptop (Ollama; testing `gemma4:e4b` and `qwen3:4b-instruct`). Target in `training/plan.json` (280,000 lines, about 5M tokens; too little for 30M/60M, keep generating). 6M trains on the laptop, 30M/60M on my PC (GTX 1070, 8 GB, no bf16). Live view: `localhost:5173/progress` (`web/devProgress.ts`, `web/src/progress/`). `train.py` and `tokenizer.py` still read SODA and have to be switched. Old checkpoints: `training/checkpoints/old512`.
+
+### State of the chain (from here on in English, as I asked)
+1. [x] **Environment:** `training/.venv`, PyTorch 2.14.1+cu126, CUDA works.
+2. [x] **`prepare_soda.py`:** 545,352 conversations kept (46 %), 83M tokens with our tokenizer. English only.
+3. [x] **Scenes:** `training/dialogues/scenes_01..04*.txt`, 278 scenes, 827 written replies.
+4. [x] **`datagen.py`** (`python datagen.py 30000`): `data/voice_train.jsonl`, `data/voice_test.jsonl` (154 test prompts; their invented words never occur in training).
+5. [x] **`tokenizer.py`** (+ `encode` -> `data/language.bin`), JS: `web/src/ai/tokenizer.ts`. Parity: `parity.py`, then `web/tests/tokenizer.ts` (4012/4012 the same). **A new tokenizer means training everything again.**
+6. [x] **`model.py`, `train.py`:** 6M, stage 1 done (val loss 1.489), stage 2 done (4 epochs, held-back loss 0.218). Everything in one go, continuing where it stopped: `bash training/run_chain.sh 6M 260 4`.
+7. [x] **Export:** `web/public/models/model-6m.bin` (6.7 MB, 8 bit); `web/tests/gpt.ts`: differs from PyTorch by 0.00003 %. On Nov 30 at about 21:55 Claude Code killed the chain's shell (and the dev server on 5173) because memory ran low; the script survived as an orphan and finished. `train.py voice` took 7.8 GB of memory; batches are padded to multiples of 32 since (effect not measured). **Do not restart either on your own, ask me first.**
+   - Test answers: `training/data/sample.log`: right name 12/38, right sensation 32/44, same emotion as written 72/154 (others can fit too), ended properly 154/154. Weak: copying new names ("calrel" -> "olrel"), sometimes a wrong fact from memory or an answer that does not fit the question, replies are mostly the written ones (the held-back loss is optimistic: new words, same scenes). Ideas: more invented names in training, more scenes, a copying exercise, more epochs.
+8. [ ] **Browser:** written and builds (`ai/load.ts`, `sampler.ts`, `speaker.ts`, `voice.worker.ts`, `voice.ts`, streaming in `speechBubble.ts`, `main.ts`); not yet tested with a model.
+9. [ ] Evaluate the test conversations, show me, wait for my OK.
+
+Meinungen (`Mind.formOpinion`) fürs 6M weglassen; erst Emotionen.
+
+### Format der Szenen
+```
+# a: sharp hurt | state: fear high | event: show a
+Y: Do you want to touch the {a} again?
+Y: Will you touch the {a}?
+H <scared>: No, once was plenty. My hand still tells the story.
+H <grin>: I'd rather wave at it from here.
+```
+Several `Y` or `H` in a row are alternatives, `[x|y]` is a choice inside a sentence, `> name a`: from here on she knows the word. All header fields: docstring of `datagen.py`. Things without a name are called by their looks only.
+
+### Bekannte Schwächen
+- Nach einer Verbrennung fürchtet sie anfangs auch Harmloses (Vorhersage streut weit).
+- Mit wenig Essen in der Nähe bleibt sie lange hungrig.
+- Der Parser versteht nur einfache Sätze.
+- Abschnitt 5 beschreibt noch die ursprüngliche Planung (leere, prozedurale Welt); gebaut sind feste Bäume, Steine, Blumen und geladene Modelle.
+
+### Praktisch
+- Dev-Server: `npm --prefix web run dev -- --port 5173 --strictPort`. Zum Testen einen Build auf `127.0.0.1:<anderer Port>` nehmen, damit meine Zeichnungen und ihr Gedächtnis auf `localhost:5173` unberührt bleiben.
+- Konsole: `window.qualia` (`mind`, `memory`, `prompt(text)`, `girl`, `drawn`, …). F2 öffnet das Debug-Panel.
+- Bash heredocs halve backslashes here: write code with regular expressions using Write/Edit.
+- Große Dateien mit dem Write-Tool schreiben: sehr lange Bash-Heredocs brechen in dieser Umgebung ab.
+- Die Platte ist knapp (~49 GB frei am Anfang).

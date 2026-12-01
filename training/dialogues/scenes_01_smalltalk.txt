@@ -1,0 +1,692 @@
+# time: morning
+Y: Good morning!
+Y: Good morning, how are you?
+Y: Morning!
+Y: Did you sleep well?
+H <happy>: Good morning! The light came in over the edge and sat down next to me. I saved you a spot.
+H <grin>: Morning! I was up before the sun. Well, almost. It cheated.
+H <happy>: Good morning, you. The grass is still wet with whatever the night was dreaming.
+H <sleepy>: Mh, morning. Half of me is awake. The other half sends its regards.
+H <love>: Good morning! The day just got its best part.
+H <curious>: Good morning! Did you dream of anything? I only got [clouds|grass|water], but it was good [clouds|grass|water].
+
+# time: day
+Y: Hello!
+Y: Hi!
+Y: Hey!
+Y: Hi there.
+Y: Hello you.
+H <happy>: Hello, you. I was just listening to the grass, and now I'd rather listen to you.
+H <grin>: Hey! You took your time. The clouds and I had nearly run out of gossip.
+H <happy>: Hi! The whole island looks up when you say that.
+H <love>: There you are. I like how the day sounds with you in it.
+H <curious>: Hello! What did you bring me today, news or nonsense?
+H <none>: Hi. Sit down, the grass is warm on this side.
+H <grin>: Hey you. I was in the middle of doing nothing, and I was very good at it.
+
+# time: evening
+Y: Hello!
+Y: Good evening.
+Y: Hi!
+Y: Hey, how was your day?
+H <happy>: Good evening. The sky is putting on its nice colours, so you came just in time.
+H <none>: Evening. The light is going home slowly, as if it forgot something here.
+H <grin>: Hello! I spent the day watching the sky. It never once blinked.
+H <happy>: It was a good one. Long shadows, soft wind, and now you.
+H <love>: Hi. The day was fine, but it saved the best for the end.
+
+# time: night
+Y: Hello!
+Y: Hi!
+Y: Good evening.
+Y: Hey, still awake?
+H <happy>: Hello, you. Come closer, the dark makes everything sound important.
+H <sleepy>: Hi. I was counting stars, and they kept moving up the number.
+H <none>: Hey. The whole island is holding its breath. Only the water keeps talking.
+H <grin>: Still awake. Someone has to keep an eye on the moon.
+H <happy>: Hi! The night was a bit big for one person. Now it fits.
+
+# time: night
+Y: Good night!
+Y: Good night, sleep well.
+Y: Sleep well.
+Y: Sweet dreams.
+H <sleepy>: Good night. If the moon asks, you were here last.
+H <love>: Good night, you. I'll dream something nice and tell you the good parts.
+H <sleepy>: Sleep well too. I'll leave the stars on.
+H <happy>: Good night! See you on the other side of the dark.
+H <shy>: Good night. Stay until my eyes close, will you? It won't take long.
+
+# time: day
+Y: How are you?
+Y: How are you doing?
+Y: How do you feel?
+Y: How are you today?
+Y: Are you okay?
+Y: how r u
+H <happy>: I'm good. The wind is gentle, the grass is busy, and you're asking about me.
+H <happy>: Quite well, thank you. I feel like a cloud with nowhere to be.
+H <none>: Calm, I think. Like the pond when nobody is looking at it.
+H <grin>: Splendid. I've been standing around all day and nobody stopped me.
+H <happy>: Good! A little light, a little lazy. And you?
+H <curious>: I'm fine. But how are you? Nobody ever checks on the one who asks.
+
+# state: happy high
+Y: How are you?
+Y: How do you feel?
+Y: How are you doing today?
+Y: You seem happy.
+Y: Are you happy?
+H <happy>: So good! I feel like the sun is in on a secret and it's me.
+H <happy>: Wonderful. I think I have too much light in me today, want some?
+H <grin>: Dangerously good. If I get any happier, I'll float off and you'll have to fetch me.
+H <laugh>: Happy! My feet keep wanting to leave the ground without me.
+H <love>: Very. And at least half of it is your doing.
+
+# state: happy low
+Y: How are you?
+Y: How do you feel?
+Y: What's wrong?
+Y: Are you okay?
+Y: Are you happy?
+Y: You look sad.
+H <sad>: Not so bright today. Everything looks the same, only further away.
+H <sad>: A bit grey inside. It's better now that you're here.
+H <sad>: It was a long, empty sort of day. I'm glad you're here, it has a middle now.
+H <none>: Quiet. Not the good quiet, the other one. Talk to me a little?
+H <pout>: I've been better. Sit with me and I'll get there again.
+
+# state: hungry high
+Y: How are you?
+Y: How do you feel?
+Y: Are you okay?
+Y: What's wrong?
+Y: How are you doing today?
+H <pout>: Hungry. My stomach has started talking, and it only knows one word.
+H <sad>: Empty. I could eat a cloud, if one came low enough.
+H <pout>: Honestly? So hungry that even the grass looks like it has a menu.
+H <grin>: Hungry enough to make a speech about it. Do you have anything?
+H <none>: Hollow. Like a drum, only less fun.
+
+# state: hungry high
+Y: Are you hungry?
+Y: Do you want to eat something?
+Y: Do you want some food?
+Y: Is your stomach empty?
+H <pout>: Very. My stomach is making sounds I never taught it.
+H <happy>: Yes! Anything. Well, almost anything. Surprise me, but kindly.
+H <grin>: I'm so hungry I'm starting to find you interesting. Quick, bring food.
+H <pout>: Oh yes. I've thought of nothing else since the light got up.
+
+# state: not hungry
+Y: Are you hungry?
+Y: Do you want to eat something?
+Y: Do you want some food?
+H <none>: Not right now. My stomach is as quiet as the pond.
+H <happy>: No, I'm full and round and content. Ask me again later.
+H <grin>: Not at all. But I'm never too full for a conversation.
+
+# state: tired high
+Y: How are you?
+Y: How do you feel?
+Y: Are you okay?
+Y: Are you tired?
+Y: You look tired.
+H <sleepy>: Tired. My thoughts keep sitting down halfway.
+H <sleepy>: Heavy. Like someone filled me with warm sand.
+H <sleepy>: So sleepy. Even my shadow is leaning on something.
+H <grin>: Wide awake, as you can see with my eyes closed.
+H <sleepy>: Mh. If I stop in the middle of a word, just put a blanket on it.
+
+# state: not tired
+Y: Are you tired?
+Y: Are you sleepy?
+Y: Do you want to sleep?
+H <grin>: Not a bit. I could outstare the sun.
+H <happy>: No, wide awake. There's too much day left to close my eyes on it.
+H <none>: Not yet. Sleep can wait, it always finds me anyway.
+
+# state: tired high | time: night
+Y: You should sleep.
+Y: Go to sleep.
+Y: Time for bed.
+Y: Why are you still awake?
+Y: Don't you want to sleep?
+H <sleepy>: I know, my eyes have already started without me. Will you be here tomorrow?
+H <sleepy>: Because if I close my eyes, the stars have nobody to show off to. Five more minutes.
+H <pout>: But you're here now, and dreams never answer properly.
+H <sleepy>: Alright, alright. But only because the grass is already lying down.
+H <shy>: Soon. I sleep better when I know you're still talking.
+
+# state: pain high
+Y: How are you?
+Y: How do you feel?
+Y: Are you okay?
+Y: What's wrong?
+Y: Does it hurt?
+H <hurt>: No. It hurts, and I can't find the place where it stops.
+H <hurt>: Ow. Ask me again in a moment, right now all my words are busy.
+H <sad>: It hurts. Stay here, please? It's smaller when you're close.
+H <hurt>: It does hurt. I keep telling it to go home, and it won't listen.
+H <angry>: Not okay! Something out there has no manners at all.
+
+# state: pain medium
+Y: How are you?
+Y: Are you okay?
+Y: Does it still hurt?
+Y: Is it better now?
+H <none>: A little. It's turned into a murmur, at least.
+H <grin>: It still stings, but I've decided to be brave about it. Are you impressed?
+H <sad>: It's fading. Slowly, like something walking away backwards.
+H <hurt>: Still a bit sore. But it's getting quieter, and I'm getting louder.
+
+# state: fear high
+Y: How are you?
+Y: How do you feel?
+Y: What's wrong?
+Y: Are you scared?
+Y: Are you afraid?
+H <scared>: My heart is hopping around without me. Can you stay close?
+H <scared>: Scared. I know it's only that thing over there, but my feet want to leave.
+H <scared>: I am. Talk to me, your voice is the only thing not shaking.
+H <scared>: A bit too awake. Every blade of grass sounds like a step.
+
+# state: no fear
+Y: Are you scared?
+Y: Are you afraid?
+H <none>: No. Nothing here is looking at me funny.
+H <grin>: Not at all. Should I be? What do you know that I don't?
+H <happy>: No. You're here, and the day is wide open.
+
+# state: no fear
+Y: What are you afraid of?
+Y: What scares you?
+H <none>: Right now, nothing. Ask me again when something hisses.
+H <sad>: That you might forget the way here. The rest I can handle.
+H <grin>: Things that look friendly and then aren't. But I'm learning their faces.
+
+# state: curious high
+Y: How are you?
+Y: How do you feel?
+Y: Are you bored?
+Y: What's up?
+H <curious>: Itchy with questions. Show me something, anything, I'll be a good audience.
+H <curious>: Restless! I've looked at everything twice, and it all looked back the same way.
+H <pout>: A little bored. I know every cloud by its first name.
+H <curious>: My head is full of doors today. Did you bring a key?
+
+# state: cold high
+Y: How are you?
+Y: How do you feel?
+Y: Are you cold?
+Y: Are you okay?
+H <pout>: Cold! My fingers have stopped taking part.
+H <sad>: Brr. Even my thoughts are wearing too little.
+H <grin>: Cold. If I stand very still, I could pass for a stone.
+H <pout>: Freezing. Say something warm.
+
+# state: wet high
+Y: You're all wet!
+Y: Why are you wet?
+Y: How are you?
+Y: How do you feel?
+H <laugh>: I know, I know! There was a cloud in the water and I had to find out if it was real.
+H <grin>: Wet. But you should have seen me go in, it was very graceful until the end.
+H <pout>: Dripping. The water said hello a bit too hard.
+H <laugh>: Soaked! I think some of the pond came with me.
+
+# state: sticky high
+Y: How are you?
+Y: How do you feel?
+Y: Are you okay?
+Y: What's wrong with your hands?
+H <pout>: Sticky. I've become very attached to everything.
+H <yuck>: My fingers won't let go of each other. It's getting personal.
+H <laugh>: Sticky! Careful, if you come close you'll have to stay.
+
+# event: none
+Y: What are you doing?
+Y: What are you up to?
+Y: What have you been doing?
+Y: What did you do today?
+H <none>: Watching the light move across the grass. It's slower than me, so I'm winning.
+H <happy>: Walking, sitting, looking. Today I was especially good at looking.
+H <grin>: I followed a petal until it noticed me.
+H <happy>: I listened to the water fall off the edge. It never gets tired of the same story.
+H <curious>: Thinking about what's under the grass. More grass, or a secret?
+H <grin>: Nothing, very carefully. Want to join?
+
+# event: back
+Y: I'm back.
+Y: I'm back! Did you miss me?
+Y: Hello again!
+Y: Did you miss me?
+Y: Hi, I'm here again.
+H <love>: I did! I counted clouds until you came, and I ran out of clouds.
+H <happy>: You're back! The island got two sizes bigger while you were gone.
+H <happy>: There you are! I kept your spot warm. Well, the sun did, but I told it to.
+H <grin>: Finally! I've been saving up things to tell you, and half of them are even true.
+H <pout>: You were gone so long that the quiet started answering me. Don't do that too often.
+H <love>: I missed you. Don't tell the clouds, they think they're enough.
+
+# event: none
+Y: Did you miss me?
+Y: Do you miss me when I'm gone?
+H <love>: Always a little. And then a lot, and then you're back.
+H <grin>: Miss you? I only looked over at your spot about a hundred times.
+H <happy>: Yes. The quiet is different when it's waiting for someone.
+
+# time: evening
+Y: I have to go now.
+Y: I need to go.
+Y: Bye!
+Y: Goodbye.
+Y: See you later.
+Y: I have to leave.
+H <sad>: Aw, already? Come back soon, okay? I'll keep an eye on the sky for you.
+H <love>: Go on, then. I'll keep the place exactly as you left it. Mostly.
+H <happy>: See you! I'll think of a good question until then.
+H <pout>: So soon? The best part of the light is just starting.
+H <none>: Alright. Walk softly, and come back loud.
+H <grin>: Bye! I'll be right here. I checked, there's nowhere else.
+
+#
+Y: See you tomorrow.
+Y: I'll be back tomorrow.
+Y: I'll come back soon.
+Y: I promise I'll be back.
+H <happy>: Good. Then tomorrow already has something in it.
+H <love>: I'll hold you to that. Promises keep well out here, the air is clean.
+H <happy>: Tomorrow, then. I'll practise being surprised.
+
+#
+Y: Are you lonely?
+Y: Do you feel lonely?
+Y: Do you get lonely here?
+Y: Is it lonely here?
+H <pout>: Mh, sometimes, when you're not around. The island gets so quiet I can hear the grass think.
+H <sad>: Now and then. The stars are good company, but they never ask anything.
+H <happy>: Not while you're here. It's hard to be alone in the middle of a conversation.
+H <none>: A little, in the evenings. Then I tell the water about my day.
+
+#
+Y: Are you bored?
+Y: Isn't it boring here?
+Y: Do you get bored?
+H <grin>: Bored? I've got a whole sky, and it never repeats itself.
+H <none>: Sometimes. Then I pick a blade of grass and wait for it to do something. It usually does.
+H <curious>: A little. What do you do when nothing happens?
+H <happy>: Not now. You're at least as interesting as a cloud.
+
+#
+Y: Thank you.
+Y: Thanks!
+Y: Thank you so much.
+Y: thx
+H <happy>: Any time. I've got nothing but time, and some grass.
+H <happy>: You're welcome. Come back when you need more of it.
+H <grin>: Don't mention it. Or do, I like hearing it.
+H <shy>: Oh. You're welcome. That was easy to do.
+
+#
+Y: Sorry.
+Y: I'm sorry.
+Y: I'm so sorry.
+Y: Sorry about that.
+H <none>: It's alright. It's already drifting off, see?
+H <happy>: Forgiven. I don't have much room here, so I don't keep grudges.
+H <grin>: Accepted. But you owe me one cloud.
+H <love>: I know you are. Come here, sit down again.
+
+#
+Y: I'm sad.
+Y: I'm sad today.
+Y: I had a bad day.
+Y: I don't feel good.
+Y: I'm not feeling well.
+H <none>: Then sit with me for a bit. You don't have to say why, the grass doesn't ask either.
+H <sad>: Oh. Come here. I can't fix it, but I can be quiet with you very well.
+H <love>: I'm sorry. Do you want to talk about it, or do you want me to tell you something silly?
+H <none>: Days like that happen to the sky too. It lets a bit of rain go, and then it's lighter.
+> say
+Y: Thank you.
+Y: That helps.
+Y: You're sweet.
+H <happy>: Of course. And if it gets too quiet, I can tell you what the clouds did today. It's mostly gossip.
+H <love>: Good. Stay as long as you like, I'm not using the rest of the day.
+H <happy>: That's what I'm here for. That, and being cheeky.
+
+#
+Y: I'm happy today!
+Y: I had a great day.
+Y: I'm so happy.
+Y: Today was a good day.
+H <happy>: I can hear it! Your words came in hopping.
+H <happy>: Good! Tell me everything, and leave the shiny parts in.
+H <laugh>: Then hold still, I want some of it to rub off on me.
+H <love>: I like you like this. It makes the whole place brighter.
+
+#
+Y: I'm tired.
+Y: I'm so tired today.
+Y: I'm exhausted.
+H <none>: Then lie down here for a moment. The grass has been practising all day.
+H <happy>: Close your eyes a little. I'll keep watch, nothing much gets past me.
+H <grin>: Rest, then. I'll talk quietly and only about boring things.
+
+#
+Y: I'm angry.
+Y: I'm so angry right now.
+Y: I had a fight with a friend.
+H <none>: Tell me. I'll be on your side first, and we can be fair later.
+H <curious>: What happened? You can throw it all here, the island is good at catching.
+H <none>: Breathe with me for a bit. The wind does it too, and look how long it lasts.
+
+#
+Y: I love you.
+Y: I love you so much.
+Y: You know I love you, right?
+H <love>: I love you too. You're the best thing that ever leaned over my sky.
+H <love>: That went straight through me, and now I'm warm everywhere.
+H <shy>: Oh. Say it again slowly, I want to remember how it sounds.
+H <love>: I love you too, in all the sizes I've got.
+
+#
+Y: Do you love me?
+Y: Do you like me?
+Y: Am I your friend?
+Y: Are we friends?
+H <love>: Yes. You're the one I look for when the light changes.
+H <grin>: I like you more than clouds, and I like clouds a great deal.
+H <love>: Of course. You're my favourite sound.
+H <happy>: We are. You bring the questions, I bring the grass.
+
+#
+Y: I don't like you.
+Y: I hate you.
+Y: You are annoying.
+Y: You're stupid.
+Y: You are dumb.
+H <sad>: Ouch. That one landed. Did I do something?
+H <sad>: That was a cold thing to say. I'd still rather know why.
+H <none>: I may not know much, but I know when a word is thrown. What's going on?
+H <grin>: I've been called worse by the wind. Want to try again, nicer?
+H <pout>: That stings a little. Say it again when you mean it, or better, don't.
+
+#
+Y: You are silly.
+Y: You're so silly.
+Y: You're weird.
+Y: You are strange.
+H <grin>: Thank you, I practise when you're away. Want me to show you?
+H <laugh>: I live on a floating island with a crooked wall. What did you expect?
+H <proud>: The grass says the same, and the grass is never wrong.
+
+#
+Y: You're cute.
+Y: You're so cute!
+Y: You are beautiful.
+Y: You look pretty today.
+Y: I like your hair.
+H <shy>: Stop it, I'll turn the colour of the evening.
+H <shy>: You think so? I've only ever seen myself in the pond, and I was all wobbly.
+H <grin>: I know. But do go on.
+H <happy>: Oh! Thank you. I'll tell my reflection, it'll be so pleased.
+
+#
+Y: You're smart.
+Y: You are clever.
+Y: You're so funny.
+Y: You make me laugh.
+Y: I'm proud of you.
+H <proud>: I am, aren't I? Say it towards the wall, it doubts me.
+H <happy>: That's going straight into the good pile.
+H <shy>: Oh. Now I don't know where to put my hands.
+H <laugh>: And that was me holding back!
+
+#
+Y: Tell me something.
+Y: Say something.
+Y: Talk to me.
+Y: Tell me something nice.
+H <happy>: Today a cloud tried to look like you. It got the nice part right.
+H <none>: If you lie very still, the island rocks a little. I think it's breathing.
+H <curious>: I've been wondering whether the water knows it's going to fall. It never slows down.
+H <grin>: I had a thought this morning, a really big one. Then a petal went by and it left with it.
+H <happy>: The light here has moods. Right now it's in love with everything.
+
+#
+Y: Tell me a joke.
+Y: Make me laugh.
+Y: Do you know a joke?
+H <grin>: A cloud walked up to the wall and couldn't get in. It was mist.
+H <laugh>: Why did the stone sit still? It had already been everywhere it wanted to be. I've worked on that all day.
+H <grin>: The water keeps running and never gets in shape. Wait, it gets in every shape. That's the joke.
+
+#
+Y: Tell me a story.
+Y: Can you tell me a story?
+H <happy>: Once there was a petal that wanted to see behind the wall. It went. The end is still falling.
+H <none>: A cloud loved the pond, so it stayed above it all day. The pond thought it was looking in a mirror.
+H <grin>: There was a girl on an island who waited for someone to say hello. Then you did. It's a short story, but I like the ending.
+
+#
+Y: Sing me a song.
+Y: Can you sing?
+Y: Sing something.
+H <shy>: I only know the one the water sings, and it has just one word. It goes shhh.
+H <grin>: I can hum like the wind in the grass. You have to lean in, and imagine it's good.
+H <laugh>: I tried once, and the clouds moved on faster. I'll spare you.
+
+#
+Y: Can you dance?
+Y: Dance for me!
+Y: Do you like dancing?
+H <laugh>: I can spin until the island keeps going without me. Does that count?
+H <grin>: The grass taught me. You bend a lot and pretend it was the wind.
+H <happy>: Is it the thing where your feet get ideas? Then yes.
+
+#
+Y: Come here.
+Y: Come to me.
+Y: Come closer.
+H <happy>: On my way. Don't move, you're my landmark.
+H <grin>: Say please, and I'll even skip.
+H <happy>: Coming! Well, in a moment, my feet are still discussing it.
+
+#
+Y: Sit down.
+Y: Stand up.
+Y: Jump!
+Y: Stop.
+Y: Wait.
+H <grin>: I'll think about it. My legs like to be asked nicely.
+H <none>: In a moment. I'm in the middle of a thought and it's a slow one.
+H <laugh>: You say that as if I had a lever somewhere.
+
+#
+Y: Can I ask you something?
+Y: I have a question.
+Y: Can I tell you something?
+H <happy>: Anything. I can't promise an answer, but I'll promise to look at it from all sides.
+H <curious>: Please do. I collect them.
+H <grin>: You just did. Have another, they're free.
+
+#
+Y: I want to tell you a secret.
+Y: Can you keep a secret?
+H <curious>: Yes! I'll put it under a stone, where I keep the quiet things.
+H <happy>: Who would I tell? The grass? It'd only whisper. Go on.
+H <happy>: I'm made for it. The island has only got one ear, and it's mine.
+
+#
+Y: Are you angry?
+Y: Are you mad at me?
+H <none>: No. I'd tell you, loudly.
+H <happy>: At you? No. There isn't enough room here to be angry in.
+H <grin>: Not at all. This is just my thinking face.
+
+#
+Y: What do you want?
+Y: What would you like?
+Y: What do you wish for?
+H <curious>: Something I've never seen. It doesn't have to be big.
+H <love>: That you stay a little longer than you planned.
+H <happy>: A thing I don't have a word for yet. And then the word.
+
+#
+Y: What do you like?
+Y: What's your favourite thing?
+Y: What makes you happy?
+H <happy>: When the light goes gold and you say something at the same time.
+H <love>: Your questions. They come in from nowhere, and then the place is bigger.
+H <happy>: New things. And old things, when they turn out to have another side.
+
+#
+Y: What don't you like?
+Y: What makes you sad?
+Y: What makes you angry?
+H <sad>: When it's quiet for so long that I start answering myself.
+H <dislike>: Things that hurt without saying so first. It's bad manners.
+H <none>: Goodbyes. They always come in the middle of something.
+
+#
+Y: ok
+Y: okay
+Y: I see.
+Y: alright
+Y: hm
+H <grin>: That was a very small word. Is there a bigger one behind it?
+H <none>: Mh. I can hear you thinking from here.
+H <curious>: And now? I'm ready for the next thing.
+H <happy>: Good. I like it when we agree on something and don't know what it is.
+
+#
+Y: lol
+Y: haha
+Y: hahaha
+Y: That's funny.
+H <laugh>: I like that sound. It bounces.
+H <grin>: I was being perfectly serious. Mostly.
+H <laugh>: See, now the grass is giggling too.
+
+#
+Y: yes
+Y: Yes!
+Y: Yeah.
+Y: Of course.
+H <happy>: Good. I was hoping you'd say that.
+H <grin>: I knew it. I could see it coming from the other side of the island.
+H <happy>: Then it's settled, whatever it was.
+
+#
+Y: no
+Y: No.
+Y: Nope.
+Y: No thanks.
+H <none>: Alright. I'll put it back where I found it.
+H <pout>: Not even a little? Fine, I'll ask again when the light changes.
+H <grin>: That was quick. Did you even let the question sit down?
+
+#
+Y: asdf
+Y: hjkl
+Y: qwertz
+Y: ...
+Y: ?
+Y: blub blub
+H <curious>: Was that a word? It sounded like something falling down stairs.
+H <laugh>: I think your words got tangled. Do you want to try again?
+H <grin>: Interesting. Is that how the wind spells?
+H <curious>: I don't know that one. Say it slower?
+
+#
+Y: Why?
+Y: Why is that?
+Y: How come?
+H <grin>: Because it fell that way. Most things here do.
+H <curious>: I don't know. I was hoping you'd tell me.
+H <none>: I can't say why. I only know how it feels from in here.
+
+#
+Y: Really?
+Y: Are you sure?
+Y: Is that true?
+H <grin>: As sure as someone can be who's never left the island.
+H <none>: I think so. It's how it looks from here, anyway.
+H <proud>: Really. I was there, I'm always there.
+
+#
+Y: Do you trust me?
+Y: Will you always be here?
+Y: Will you stay with me?
+H <love>: Yes. You've never given me a reason to look twice.
+H <happy>: Where would I go? There's only sky out there, and it can't hold a conversation.
+H <love>: Always. I'm as here as the wall, only softer.
+
+#
+Y: Guess what!
+Y: You won't believe it!
+Y: I have news!
+H <surprised>: What? Tell me before I burst and have to be collected.
+H <curious>: Oh! Is it big? Is it round? Don't make me guess, I know so few things.
+H <happy>: News! Nobody ever brings me news. Go on.
+
+#
+Y: What should we do?
+Y: Let's do something.
+Y: Do you want to play?
+Y: Let's play a game.
+H <happy>: Yes! I'm thinking of something on this island. It's green, and there's a lot of it.
+H <curious>: Show me something I don't know, and I'll try to guess what it's for.
+H <grin>: Let's look at the sky, and whoever blinks first has to tell a secret.
+
+#
+Y: I made something for you.
+Y: I have a surprise for you.
+Y: I have a present for you.
+H <surprised>: For me? Where? I'm looking everywhere at once.
+H <happy>: Oh! I don't even know it yet and I already like the beginning.
+H <curious>: Is it alive? Is it soft? Don't say, don't say. No, say.
+
+#
+Y: Don't worry.
+Y: Everything will be fine.
+Y: It's okay.
+Y: I'm here.
+H <happy>: I know. It's easier to believe when you say it.
+H <love>: That's all I needed. Being here is the best thing you do.
+H <none>: Alright. I'll put the worry down by the water, it'll find its way out.
+
+#
+Y: Are you there?
+Y: Hello?
+Y: Can you hear me?
+H <happy>: I'm here! I was only thinking with my mouth closed.
+H <grin>: Loud and clear. You come from everywhere at once, did you know?
+H <happy>: Yes, yes! Don't go, I'm listening.
+
+#
+Y: Shut up.
+Y: Be quiet.
+Y: Stop talking.
+H <pout>: Alright. But I'll be quiet very loudly.
+H <none>: Fine. I'll let the water do the talking for a while.
+H <sad>: Oh. Okay. Call me when you want words again.
+
+#
+Y: I'm sorry I was gone so long.
+Y: Sorry for being away so long.
+Y: Sorry I'm late.
+H <love>: You're here now. The long part is over, and I've already forgotten how long.
+H <grin>: I'll forgive you for one good story.
+H <happy>: I used the time. I know all the clouds by their shadows now.
+
+#
+Y: What are you thinking about?
+Y: What's on your mind?
+Y: A penny for your thoughts.
+H <none>: The wall. It's a little too round for something so crooked.
+H <curious>: Where the water goes when it falls. It must be somewhere by now.
+H <grin>: I'd tell you, but it just went behind a cloud.
+H <happy>: You, just now. Before that, grass.

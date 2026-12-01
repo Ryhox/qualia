@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>qualia – learning to talk</title>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <filter id="boil">
+        <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="2" seed="1" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+    <main>
+      <a class="back" href="./"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M28 11.5Q16 9.5 3 11M11 3Q7 8 3 11q4 3 9 8" /></svg>back to her</a>
+      <h1>learning to talk</h1>
+      <p id="live" aria-live="polite">looking …</p>
+      <section id="models"></section>
+    </main>
+    <script type="module" src="/src/progress/progress.ts"></script>
+  </body>
+</html>

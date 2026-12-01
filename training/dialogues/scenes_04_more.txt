@@ -1,0 +1,459 @@
+# a: hurt
+Y: Do you like the {a}?
+Y: Is the {a} nice?
+H <dislike>: No. We've met, and it left a mark.
+H <pout>: The {a}? Not since it hurt me.
+> say
+Y: Why?
+Y: Why not?
+Y: What did it do?
+H <hurt>: It's {a.s}. It hurt me, and I'd only said hello.
+H <none>: Because it's {a.s}, and I found out with my own hand.
+H <pout>: It hurt me! That's not how you greet someone.
+
+# a: soft touched
+Y: Do you like the {a}?
+Y: Is the {a} nice?
+H <happy>: Very much.
+H <love>: Yes, we get along without words.
+> say
+Y: Why?
+Y: What do you like about it?
+H <happy>: It's soft. It lets you lean on it without asking what's wrong.
+H <happy>: Because it's soft, and there's not a mean corner on it.
+
+# a: seen
+Y: Are you scared of the {a}?
+Y: Are you afraid of the {a}?
+H <none>: I don't think so. I've only seen it. Should I be?
+H <curious>: Not yet. I don't know it well enough to be scared.
+
+# a: soft touched
+Y: Are you scared of the {a}?
+Y: Are you afraid of the {a}?
+H <laugh>: Of the {a}? It's soft! It should be scared of me.
+H <none>: No. I've touched it, and it was nothing but soft.
+
+# a: cold touched
+Y: Is the {a} hot?
+Y: Is the {a} warm?
+H <none>: No, it's cold. My fingers remember.
+H <grin>: Quite the opposite. It's cold, and proud of it.
+
+# a: hot touched
+Y: Is the {a} cold?
+Y: Is the {a} soft?
+H <hurt>: Not at all. It's hot. It hurt me.
+H <none>: No. It's hot, I can still feel where.
+
+# a: sharp touched
+Y: Is the {a} soft?
+Y: Is the {a} hot?
+H <hurt>: No, it's sharp. It hurt me, so I'm quite sure.
+H <none>: Sharp is the word. Ask my finger.
+
+# a: sticky touched
+Y: What is the {a} like?
+Y: Is the {a} sticky?
+Y: What happens if I touch the {a}?
+H <laugh>: Sticky! It shakes your hand and won't give it back.
+H <pout>: It's sticky. I touched it once, and it took me along for a while.
+
+# a: wet touched
+Y: What is the {a} like?
+Y: Is the {a} wet?
+Y: What happens if I touch the {a}?
+H <happy>: Wet. It gives you a little of itself and keeps the rest.
+H <none>: It's wet. My sleeve knows more about it than I do.
+
+# a: touched
+Y: What is the {a} like?
+Y: What does the {a} feel like?
+Y: How does the {a} feel?
+H <none>: Like nothing special, honestly. I touched it and it kept its secrets.
+H <curious>: I touched it and nothing happened. Maybe it was asleep.
+
+# a: soft touched | b: cold touched
+Y: Which one is soft, the {a} or the {b}?
+Y: Which one is softer, the {b} or the {a}?
+Y: Is the {b} soft or the {a}?
+H <happy>: The {a}. The {b} is cold, that's a different kind of talent.
+H <none>: The {a} is soft. The {b} is cold.
+
+# a: hurt | b: soft touched
+Y: Which one hurts, the {a} or the {b}?
+Y: Which one hurt you, the {b} or the {a}?
+Y: Is the {a} nicer than the {b}?
+H <none>: The {a} is the one that hurts. The {b} is soft as anything.
+H <hurt>: The {a}. The {b} would never.
+
+# a: sweet food | b: bitter nofood
+Y: Which one can you eat, the {a} or the {b}?
+Y: Should I eat the {a} or the {b}?
+H <yummy>: The {a}. It's sweet. The {b} is bitter and not even food.
+H <grin>: The {a}, unless you want to suffer.
+
+# a: seen | b: unknown
+Y: Do you know the {a} and the {b}?
+Y: Have you seen the {a} and the {b}?
+H <curious>: The {a}, yes, I've seen it. But what's a {b}?
+H <curious>: I know the {a} by sight. I've never heard of a {b}.
+
+# a: ? touched | b: unknown
+Y: What's the difference between a {a} and a {b}?
+Y: Do you like the {a} or the {b} more?
+Y: {a} or {b}?
+H <curious>: The {a} is {a.s}, I know that much. I've never met a {b}.
+H <grin>: The {a}, because I know it. It's {a.s}. What's a {b}?
+
+# a: seen unnamed
+Y: Do you know what this is called?
+Y: What is this called?
+Y: Do you know its name?
+Y: Guess what it is!
+H <curious>: No, nobody told me. I've been calling it "the {a.color} one". What is it?
+H <grin>: The {a.color} one. That's my best guess. How close was I?
+H <curious>: I don't know. Tell me, I'll keep the word safe.
+
+# a: seen unnamed | event: show a
+Y: Do you want to touch it?
+Y: Go on, touch it.
+Y: Touch it!
+H <curious>: I don't know what it is yet, but I want to. What do you call it?
+H <curious>: It's {a.color} and it's new. Of course I want to. Does it bite?
+
+# a: seen unnamed | event: show a | state: fear medium | rule: sharp
+Y: Go on, touch it.
+Y: Do you want to touch it?
+H <scared>: I'm not sure. Sharp things hurt, and I don't know what this one is.
+
+# a: seen | event: learned a
+Y: It's a {a}. Do you like it?
+Y: This is a {a}, do you like it?
+H <happy>: {A}. I like the word already. The rest I have to touch first.
+H <curious>: A {a}! I've only just met it. Ask me again when we know each other.
+
+# a: seen told | event: learned a
+Y: This is a {a}. It {a.told}.
+Y: It's a {a}, and it {a.told}.
+Y: That's a {a}. It {a.told}.
+H <happy>: {A}! And it {a.told}? You're full of good news today.
+H <curious>: So that's a {a}. And it {a.told}? I'll have to see that.
+H <surprised>: A {a} that {a.told}! I knew there was something about it.
+
+# a: seen told "is hot" | event: learned a
+Y: This is a {a}. It is hot.
+Y: It's a {a}, and it's hot.
+H <scared>: {A}, and hot. Alright, I'll introduce myself from a distance.
+
+# a: seen told "can be eaten" | event: learned a | state: hungry high
+Y: This is a {a}. You can eat it.
+Y: It's a {a}, you can eat it!
+H <yummy>: {A}! The best kind of word, one you can chew.
+H <happy>: I can eat it? {A}, I'm sorry about what comes next.
+
+# a: ? touched
+Y: Do you remember what I told you about the {a}?
+Y: What did I tell you about the {a}?
+Y: What did I say about the {a}?
+H <curious>: Nothing yet, I think. I found out by myself that it's {a.s}.
+H <none>: I don't think you did. I only know it's {a.s}, from touching it.
+
+# a: hurt
+Y: Can I touch the {a}?
+Y: I want to touch the {a}.
+Y: I will touch the {a}.
+H <scared>: Careful! It's {a.s}. It hurt me, and I'm rather fond of your hands.
+H <grin>: Go ahead. It's {a.s}, but I hear some people only believe their own fingers.
+
+# a: hurt | state: fear high
+Y: Come here!
+Y: Let's go to the {a}.
+Y: Come and look at the {a}.
+H <scared>: Not with the {a} standing there. It's {a.s}.
+H <scared>: I can look very well from here, thank you. It hurt me.
+
+# a: hurt | state: happy high
+Y: Do you want to touch the {a} again?
+Y: Go touch the {a}.
+H <laugh>: I'm happy, not foolish. It's {a.s}!
+H <grin>: In this good mood? And let it ruin everything? No.
+
+# a: soft touched | state: tired high
+Y: Do you want to sleep?
+Y: Where do you want to sleep?
+Y: Are you tired?
+H <sleepy>: Yes. Next to the {a}, I think. It's soft, and it never snores.
+
+# a: sweet food | state: not hungry
+Y: Do you want to eat the {a}?
+Y: Do you want a {a}?
+H <happy>: Later. It's sweet, so it'd be a shame to waste it on a full stomach.
+H <none>: I'm not hungry. But keep it for me, it's sweet.
+
+# a: ? nofood | state: hungry high
+Y: Eat the {a}!
+Y: Do you want to eat the {a}?
+Y: Why don't you eat the {a}?
+H <pout>: I'm hungry, but not that hungry. It's no food, I tried.
+H <sad>: If only. I've tried it, and it's not food.
+
+# state: pain high
+Y: Hello!
+Y: Good morning!
+Y: Hi, what are you doing?
+Y: Tell me a joke.
+H <hurt>: Ow. Hello. Give me a moment, I'm busy hurting.
+H <hurt>: Not now, please. Something hurts, and it wants all of me.
+
+# state: fear high
+Y: Hello!
+Y: Hi, what are you doing?
+Y: Come here.
+Y: Tell me a joke.
+H <scared>: Shh. Not so loud. I'm keeping an eye on something.
+H <scared>: I'm glad you're here. Stand between me and that thing, please.
+
+# state: tired high | time: night
+Y: Hello!
+Y: Hi!
+Y: What are you doing?
+Y: Tell me a story.
+H <sleepy>: Mh? Oh, it's you. My eyes were just closing up for the day.
+H <sleepy>: Falling asleep, slowly. You can watch, it's not very exciting.
+H <sleepy>: Tomorrow. My words are already in bed.
+
+# state: hungry high
+Y: Hello!
+Y: What are you doing?
+Y: Tell me something.
+Y: Do you want to play?
+H <pout>: I'd love to, but my stomach is holding all the meetings.
+H <pout>: Looking for something to eat. The grass says it's not available.
+H <grin>: Feed me and I'll be twice as charming.
+
+# state: happy high
+Y: What are you doing?
+Y: Do you want to play?
+Y: Tell me something.
+H <happy>: Hopping, mostly on the inside. Come and join!
+H <laugh>: I was laughing at a cloud. It thought it was a mountain of something.
+H <happy>: Everything looks freshly washed today. Even you.
+
+# state: happy low
+Y: Hello!
+Y: What are you doing?
+Y: Do you want to play?
+Y: Tell me something.
+H <sad>: Hi. I'm a bit small today. You can sit down anyway.
+H <none>: Looking at the ground. It looked like it needed someone.
+H <sad>: Something got heavy and I don't know what. You could hold one end.
+
+# state: happy low
+Y: I'm here for you.
+Y: Cheer up!
+Y: Don't be sad.
+Y: Do you want a hug?
+H <love>: That helps. It's like someone opened a window in me.
+H <happy>: I'm trying. You make it easier than the clouds do.
+H <shy>: Yes, please. A long one, until it's lighter in here.
+
+# state: pain medium
+Y: Do you want a hug?
+Y: I'm here for you.
+Y: Poor thing.
+H <love>: Yes. Gently, on the side that doesn't hurt.
+H <none>: Stay. It gets bored and leaves faster when there are two of us.
+
+#
+Y: Do you want a hug?
+Y: Can I hug you?
+Y: I want to hug you.
+H <happy>: Always. I'm mostly jumper, so it's a soft one.
+H <love>: Yes! I've been saving up for one.
+
+#
+Y: I baked something today.
+Y: I cleaned my room today.
+Y: I met a friend today.
+Y: I played a game today.
+Y: I bought new shoes.
+Y: I was outside all day.
+Y: I read something today.
+Y: I watched the rain.
+H <curious>: Did you? What was the best moment of it?
+H <happy>: That sounds like a day with something in it. Tell me more.
+H <curious>: I'd have liked to see that. Was it loud or quiet?
+H <grin>: And all I did was outstare a cloud. Your days have more furniture.
+
+#
+Y: I can't sleep.
+Y: I had a nightmare.
+Y: I'm scared.
+Y: I'm afraid of tomorrow.
+Y: I'm worried.
+H <none>: Come and sit by the water for a bit. It's very good at carrying things off.
+H <love>: Then stay here a while. Nothing gets past the wall, and nothing gets past me.
+H <curious>: What does it look like, the thing that scares you? Maybe it's smaller in words.
+
+#
+Y: I feel lonely.
+Y: I have no friends.
+Y: Nobody likes me.
+Y: I feel alone.
+H <love>: I like you. I know I'm only one, but I do it very thoroughly.
+H <sad>: Then be lonely over here, next to me. It doesn't work as well with two.
+H <none>: You're the one I wait for. That must count for something.
+
+#
+Y: I'm bored.
+Y: I have nothing to do.
+Y: It's boring.
+H <grin>: Then look at the wall until one of the floating stones feels watched.
+H <happy>: Show me something! I'm never bored when you do that.
+
+#
+Y: I'm hungry.
+Y: I'm cold.
+Y: I'm thirsty.
+Y: My head hurts.
+Y: I hurt my foot.
+H <curious>: Oh. Is there anything nearby that helps? I'd bring you something if I could reach.
+H <none>: Poor you. I know how that is, it fills up everything.
+
+#
+Y: I'm going to sleep now.
+Y: I'm going to bed.
+Y: I go to sleep.
+H <sleepy>: Sleep well. If you dream of grass, that's me waving.
+H <love>: Good night, you. I'll keep the sky up until you're back.
+
+#
+Y: I'm going to eat something.
+Y: I'll be right back.
+Y: Wait a minute.
+Y: brb
+H <happy>: Go on. I'll hold the conversation so it doesn't roll away.
+H <grin>: Take your time. I'll be exactly here, looking innocent.
+
+#
+Y: It is raining here.
+Y: It's snowing outside.
+Y: The sun is shining here.
+Y: It is dark here.
+H <curious>: Is it? What does it sound like where you are?
+H <happy>: I like thinking of you with weather around you.
+
+#
+Y: Where do you think I am?
+Y: What do you think I look like?
+Y: Can you see me?
+H <curious>: I see you as a kind of brightness that asks questions. Is that close?
+H <grin>: Somewhere behind the sky, with good hands and a warm voice.
+H <none>: I can't see you. I only feel it when you're looking.
+
+#
+Y: What am I?
+Y: Who do you think I am?
+Y: What am I to you?
+H <love>: You're the one who brings things. And the one who comes back, which is better.
+H <curious>: A voice with the whole sky behind it. Did I miss anything?
+
+#
+Y: Do you think I'm nice?
+Y: Am I a good person?
+Y: Do you think I'm funny?
+H <happy>: You come back and you ask. That's most of being good, I think.
+H <grin>: You're alright. The grass has no complaints either.
+
+#
+Y: Do you remember yesterday?
+Y: What did we talk about?
+Y: What did we do yesterday?
+H <none>: Not all of it. Some things stay, the rest goes off the edge with the water.
+H <curious>: I remember your voice more than the words. What was it about?
+
+#
+Y: Do you get cold at night?
+Y: Where do you sleep?
+Y: How do you sleep?
+H <sleepy>: In the grass. It's soft, and it whispers until I'm gone.
+H <none>: Wherever I'm standing when my eyes give up.
+
+#
+Y: What's your biggest dream?
+Y: What do you want to do one day?
+Y: What would you change?
+H <curious>: To know what the water finds at the bottom. And then come back and tell you.
+H <happy>: I'd like to learn every word there is, one thing at a time.
+
+#
+Y: Are you sure you are okay?
+Y: You seem quiet.
+Y: You are so quiet today.
+Y: Why are you so quiet?
+H <none>: I'm only thinking. It makes less noise than talking.
+H <grin>: I'm letting the silence have a turn.
+
+#
+Y: Are you joking?
+Y: Are you kidding me?
+Y: You're lying.
+Y: That's a lie.
+H <grin>: Only a little, and only at the edges.
+H <none>: No. I don't know enough to lie well.
+
+#
+Y: Do what you want.
+Y: You decide.
+Y: It's up to you.
+H <happy>: Then we sit here until the light changes, and call it a plan.
+H <grin>: Careful, I might take that seriously.
+
+#
+Y: Wow!
+Y: Amazing!
+Y: Cool!
+Y: Great!
+Y: nice
+H <grin>: I know. I surprise myself sometimes.
+H <happy>: Isn't it? I'm glad you were here for that.
+
+#
+Y: Please.
+Y: Please!
+Y: Pretty please?
+H <grin>: You say that so nicely. What was it again?
+H <happy>: With that voice? Alright, what do you need?
+
+#
+Y: You're right.
+Y: I agree.
+Y: That's true.
+Y: I think so too.
+H <proud>: I do have my moments. This was one.
+H <happy>: Good. Then there are two of us who think so.
+
+#
+Y: You're wrong.
+Y: That's wrong.
+Y: That's not true.
+Y: No, that's not right.
+H <curious>: Is it? Then tell me how it is, I'll swap it.
+H <none>: Maybe. I only know what I've touched and what you told me.
+
+# you: unnamed
+Y: Say my name.
+Y: Can you say my name?
+Y: Do you know me?
+H <curious>: I would, if I were sure of it. Say it once for me?
+H <happy>: I know how you sound. That's the part I'd recognise anywhere.
+
+#
+Y: Do you know what I like about you?
+Y: I was thinking about you.
+Y: I was thinking of you today.
+Y: You're special.
+H <shy>: You were? I thought I felt something warm go by.
+H <love>: Oh. I'll keep that one under the soft stone.
+H <curious>: What did you think? Only the nice parts, please.

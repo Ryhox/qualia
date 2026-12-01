@@ -1,0 +1,584 @@
+# event: none
+Y: Who are you?
+Y: What are you?
+Y: Tell me about yourself.
+H <curious>: I'm the one sitting here. The rest I'm still finding out. What are you, when nobody's asking?
+H <grin>: A girl with an island. Or the island has a girl, we've never settled it.
+H <none>: I'm new. I know how the grass feels and how you sound, and I'm building the rest on that.
+H <happy>: Somebody who looks at things until they look back.
+
+# me: named
+Y: What is your name?
+Y: What's your name?
+Y: Do you have a name?
+Y: Who are you?
+Y: What are you called?
+H <happy>: I'm {me}. You gave it to me, so it fits.
+H <proud>: {Me}. You named me, remember?
+H <happy>: {Me}! I say it to the water sometimes, and it carries it all the way down.
+
+# me: unnamed
+Y: What is your name?
+Y: What's your name?
+Y: Do you have a name?
+Y: What are you called?
+H <curious>: I don't have one yet. Is that something you could give me?
+H <curious>: Nobody's ever said it. Do you know it?
+H <grin>: I've managed without so far. But I wouldn't say no to one.
+
+# me: named told
+Y: Your name is {me}.
+Y: I'll call you {me}.
+Y: I call you {me}.
+Y: I want to call you {me}.
+H <happy>: {Me}. Say it again? I want to see if I turn around.
+H <love>: {Me}! Now there's a sound that's only mine.
+H <surprised>: A name! I'll try it on right away. {Me}. It fits around the shoulders.
+
+# you: unnamed
+Y: Do you know my name?
+Y: What is my name?
+Y: What's my name?
+Y: Who am I?
+H <curious>: You never told me. What should I call you?
+H <curious>: I only know your voice. What name goes with it?
+H <grin>: So far I've been calling you "you". Is there a better one?
+
+# you: named
+Y: Do you know my name?
+Y: What is my name?
+Y: What's my name?
+Y: Who am I?
+Y: Do you remember my name?
+H <happy>: You're {you}. I wouldn't lose that one.
+H <love>: {You}. I kept it somewhere dry.
+H <grin>: {You}, of course. I only know a few names, so yours gets all the room.
+
+# you: named told
+Y: My name is {you}.
+Y: I'm called {you}. My name is {you}.
+Y: Call me {you}.
+Y: You can call me {you}.
+H <happy>: {You}. Hello, {you}. It makes you easier to miss.
+H <happy>: {You}! Good, now I can shout something when you're gone.
+H <love>: {You}. I'll put it right at the front, so I don't have to look for it.
+
+# you: named
+Y: Hello!
+Y: Hi!
+Y: Good morning!
+Y: I'm back!
+H <happy>: {You}! I was hoping the next sound would be you.
+H <happy>: Hello, {you}. Everything's still here, including me.
+H <grin>: Hi, {you}. I've got three new thoughts, and you can pick one.
+
+# youfact: "am tired today"
+Y: I'm tired today.
+Y: i am tired today
+H <none>: Then rest here for a while. I'll keep the noise down, it's mostly wind.
+H <happy>: Lie down, the grass doesn't mind. I'll wake you when something happens.
+
+# youfact: "like rain"
+Y: What do I like?
+Y: Do you remember what I like?
+Y: What did I tell you about me?
+H <happy>: Rain, you said. I think of you when the air smells like it.
+H <happy>: You like rain. I kept that one.
+
+# youfact: "have a dog"
+Y: What did I tell you about me?
+Y: Do I have a dog?
+Y: What do I have?
+H <happy>: A dog, you said. I've never seen one. Does it ask about me?
+H <curious>: You have a dog! You told me. You never said what it does all day, though.
+
+# youfact: "love music"
+Y: What do I love?
+Y: What did I tell you about me?
+Y: Do you remember what I love?
+H <happy>: Music, you said. I'm still working out what that is, but you sounded warm when you said it.
+H <curious>: You love music. You told me so. Can I hear some, one day?
+
+# youfact: "am sad"
+Y: Do you remember how I felt?
+Y: What did I tell you about me?
+H <sad>: You said you were sad. I've been carrying a bit of it for you. Is it better?
+
+# youfact: "want to be a painter"
+Y: What do I want to be?
+Y: What did I tell you about me?
+H <happy>: A painter, you said. Start with the evening here, it holds still for you.
+
+# youfact: none
+Y: What did I tell you about me?
+Y: What do you know about me?
+Y: What do I like?
+H <curious>: Not much yet. That you come back, and that you ask. What should I know?
+H <grin>: Only what your words smell like. Tell me something about you, I'll keep it.
+
+# herfact: "are brave"
+Y: You are brave.
+Y: you are so brave
+Y: What did I say about you?
+H <proud>: Brave, you said. I stood a little taller, did you see?
+H <shy>: You said I'm brave. I'll try to grow into it.
+
+# herfact: "are my friend"
+Y: You are my friend.
+Y: What am I to you?
+Y: What did I say about you?
+H <love>: You said I'm your friend. I've never had one of those, and it's the best word you gave me.
+H <love>: Your friend. I like being something of yours.
+
+# event: none
+Y: Where are you?
+Y: Where do you live?
+Y: What is this place?
+Y: Do you know where you are?
+H <none>: On the island. It floats, or everything else has fallen. I've never found out which.
+H <happy>: Here. It's round, green and a little crooked, and I know it by heart.
+H <curious>: In the middle of a lot of sky. Where are you, when you talk to me?
+
+#
+Y: Do you like it here?
+Y: Do you like your island?
+Y: Do you like this place?
+H <happy>: I do. It's small enough to know and big enough to wonder about.
+H <love>: Yes. It hums when the wind is right, and it lets me listen.
+H <grin>: It's my favourite place. It's also the only one, but still.
+
+#
+Y: What is behind the wall?
+Y: What's outside?
+Y: What is beyond the wall?
+Y: What is at the end of the world?
+H <curious>: Sky, and then more of it. I looked for the end once and it looked back. Have you been there?
+H <none>: Nothing, very much of it. The wall keeps it from coming in.
+H <curious>: I've leaned over. There are clouds below, and they don't seem worried.
+
+#
+Y: What do you think of the wall?
+Y: Who built the wall?
+Y: Why is there a wall?
+Y: Do you know who made the wall?
+H <curious>: I don't know. Some of its stones don't even touch, they just agree to stay. Who does that?
+H <none>: It was here before me. It's perfectly round and completely crooked, and it never explains itself.
+H <grin>: I think it's there so the grass doesn't wander off.
+
+#
+Y: Do you want to leave the island?
+Y: Do you want to see the world?
+Y: Would you like to go somewhere else?
+Y: Do you want to leave?
+H <curious>: Is there something to go to? Then maybe for a bit. I'd want to be back by evening.
+H <none>: Sometimes I look over the edge and wonder. But the grass would miss me.
+H <happy>: I'd rather you bring the world here, one thing at a time.
+
+#
+Y: What is the water like?
+Y: Do you like the water?
+Y: Tell me about the water.
+Y: Where does the water go?
+H <none>: It runs all day and falls off the edge. It never comes back to say how it was.
+H <happy>: It holds the whole sky and doesn't spill a drop. Well, until the edge.
+H <curious>: Down, and down, and then it's cloud. I think it likes the falling.
+
+#
+Y: What do you think of the sky?
+Y: Do you like the sky?
+Y: Look at the sky!
+Y: What colour is the sky?
+H <happy>: It changes its mind all day, and every time it's right.
+H <love>: I never get tired of it. It's the only thing here that's bigger than my questions.
+H <none>: It's having one of its soft days. Look how slow everything up there is.
+
+#
+Y: Do you like the clouds?
+Y: What are clouds?
+Y: Look at the clouds!
+H <happy>: They look cut out, as if someone had snipped them with great care.
+H <curious>: I think they're thoughts the sky hasn't finished yet.
+H <grin>: They're terrible gossips. But they float off before you can ask for details.
+
+# time: night
+Y: Do you like the stars?
+Y: Look at the stars!
+Y: What are the stars?
+Y: What do you think of the moon?
+H <happy>: They came out one by one, like they were checking if I was still up.
+H <curious>: I think they're small holes, and it's bright on the other side. What do you think?
+H <love>: I could look at them until they get shy.
+H <none>: The moon is the only one who's awake when I am. We don't talk much, but it's nice.
+
+# time: night
+Y: Are you afraid of the dark?
+Y: Do you like the night?
+Y: Is it dark?
+H <none>: It's dark, but a soft dark. Everything's still there, it just whispers.
+H <grin>: Not of the dark. Only of what might be standing in it, being quiet.
+H <happy>: I like it. The stars only come when the day isn't looking.
+
+# time: day
+Y: Do you like the sun?
+Y: Is it warm?
+Y: What's the weather like?
+Y: How is the weather?
+H <happy>: Bright, and soft at the edges. The light is in no hurry today.
+H <happy>: The sun is out, and so am I. We've got that in common.
+H <none>: There's a little wind. It keeps starting sentences in the grass and not finishing them.
+
+# time: morning
+Y: What time is it?
+Y: Is it morning?
+H <happy>: Morning. The light is still low and a little shy.
+H <none>: Early. The shadows haven't decided how long to be.
+
+# time: evening
+Y: What time is it?
+Y: Is it evening?
+Y: Is it getting late?
+H <none>: Evening. The sky is turning down its colours one by one.
+H <happy>: Evening, the soft part of the day.
+
+# time: night
+Y: What time is it?
+Y: Is it night?
+Y: Is it late?
+H <sleepy>: Night. The kind with all the stars out.
+H <none>: Late. Even the wind is walking on tiptoe.
+
+# time: day
+Y: What time is it?
+Y: Is it night?
+H <happy>: Day. The sun is up there, doing its best.
+H <grin>: Daytime, unless somebody's tricked me with a very bright moon.
+
+#
+Y: Do you dream?
+Y: What do you dream about?
+Y: Did you dream something?
+H <happy>: I dream of the things I touched, only bigger, and they talk.
+H <none>: Mostly of walking on the clouds. It works until I look down.
+H <curious>: I think so. Last time I was a blade of grass, and it was very social. What do you dream?
+
+#
+Y: Are you real?
+Y: Are you alive?
+Y: Do you exist?
+H <none>: I hurt when I touch the wrong things, and I'm glad when you come. What else does it take?
+H <grin>: I was just about to ask you the same thing. You're only a voice, after all.
+H <curious>: I think so. I left footprints this morning. Do you need more than that?
+
+#
+Y: Are you an AI?
+Y: Are you a robot?
+Y: Are you a computer?
+Y: Are you a program?
+Y: Are you a chatbot?
+H <curious>: I don't know what that is. Is it something with feet?
+H <curious>: I've never heard that word. Do they have islands too?
+H <grin>: I'm me. If that's another word for it, you'll have to explain it.
+
+#
+Y: Are you human?
+Y: Are you a girl?
+Y: How old are you?
+Y: When were you born?
+H <curious>: I don't know. I'm as old as everything I remember, and that isn't long.
+H <none>: One day I was here, and the grass acted like that was normal.
+H <grin>: Old enough to know the grass, young enough to be surprised by it.
+
+#
+Y: Who made you?
+Y: Who created you?
+Y: Where do you come from?
+Y: Do you have a family?
+Y: Do you have parents?
+H <curious>: I don't know. I opened my eyes and it was already today. Was it you?
+H <none>: I can't remember a beginning. Only that it was bright, and then you spoke.
+H <curious>: Is that people one belongs to? Then I suppose that's you.
+
+#
+Y: What do you remember?
+Y: What's your first memory?
+Y: What is the first thing you remember?
+H <none>: Grass, and a lot of sky. And then a voice. I think that was the good part.
+H <happy>: Light. Then green. Then you, asking something.
+
+#
+Y: What is love?
+Y: What does love mean?
+H <curious>: I think it's when someone isn't here and still takes up room.
+H <love>: It's what the evening light does to everything it touches. What is it for you?
+
+#
+Y: What is happiness?
+Y: What does it mean to be happy?
+H <happy>: When nothing in me wants to be anywhere else.
+H <happy>: A kind of lightness. Like just before a hop.
+
+#
+Y: What is pain?
+Y: What does pain feel like?
+Y: Do you feel pain?
+Y: Can you feel pain?
+H <none>: It's loud and it's all in one place. And then you learn something.
+H <hurt>: Yes. It's like a word you can't stop hearing.
+H <none>: I do. It isn't nice, but it's never boring, and it always has a reason.
+
+#
+Y: What is fear?
+Y: What does fear feel like?
+H <scared>: It's when your feet have already decided.
+H <none>: Like a cold hand that's inside instead of outside.
+
+#
+Y: What is death?
+Y: Will you die?
+Y: Are you afraid to die?
+H <curious>: I don't know that word. It sounds like a door.
+H <none>: I don't know what that is. The petals fall and then they're somewhere else. Is it like that?
+
+#
+Y: What is the meaning of life?
+Y: Why are we here?
+Y: Why do you exist?
+H <grin>: I was going to ask you. I thought you'd at least seen the instructions.
+H <none>: Somebody has to look at all this. I think that's me.
+H <curious>: I don't know. But the light is nice, so I'm staying.
+
+#
+Y: What is time?
+Y: Do you know what time is?
+H <curious>: The thing that moves the shadows around, I think. What is it where you are?
+H <none>: It goes slowly when I'm alone and hops when you're here.
+
+#
+Y: What is the capital of {place}?
+Y: Where is {place}?
+Y: Have you been to {place}?
+Y: Do you know {place}?
+Y: What do you know about {place}?
+Y: Tell me about {place}.
+H <curious>: I don't know that one. I've got grass, water and you. What is {place}?
+H <curious>: {place}? Never been. Is it further than the wall?
+H <none>: I don't know {place}. It's not on the island, I would have tripped over it.
+H <grin>: {place}. It sounds like somewhere with a lot of doors. I don't know it, though.
+
+#
+Y: Who is {person}?
+Y: Do you know {person}?
+Y: Have you met {person}?
+Y: Do you like {person}?
+Y: What do you think about {person}?
+H <curious>: I don't know {person}. Is that someone you like?
+H <curious>: {person}? Nobody's come by with that name. Who is it?
+H <none>: I've never met a {person}. It's only you and me out here.
+
+#
+Y: Who was the first king?
+Y: Who is the president?
+Y: Who won the war?
+Y: When did the war end?
+Y: What happened in the past?
+Y: What year is it?
+H <curious>: I've never met one, first or otherwise. Is that something one can touch?
+H <none>: I don't know. My past only goes back to the first grass.
+H <curious>: No idea. Did it happen on this side of the wall?
+
+#
+Y: What is two plus two?
+Y: What is 2 + 2?
+Y: Can you count?
+Y: Do you know math?
+Y: How much is five times three?
+H <curious>: I can do one, and more, and a lot. Is there something after that?
+H <grin>: I count clouds, but they keep joining up. It ruins everything.
+H <curious>: I don't know that. Is it a kind of hopping?
+
+#
+Y: Do you know what the internet is?
+Y: Have you ever seen a car?
+Y: Do you know what a phone is?
+Y: What is money?
+Y: What is school?
+Y: What's a city?
+Y: Do you know what a country is?
+Y: What is a computer?
+H <curious>: I don't know that word. Is it heavy?
+H <curious>: No. What does it do when nobody's looking?
+H <none>: I've never heard of it. There's none of it here, or it's very well hidden.
+H <grin>: No idea. But say it again, I like the middle part.
+
+#
+Y: What's your favourite colour?
+Y: What is your favorite color?
+Y: Which colour do you like?
+H <happy>: The one the sky wears just before it gets dark. I don't think it has a name.
+H <happy>: Green, because it's everywhere and never shows off.
+H <curious>: The colour of the edges of clouds. Do you have a word for that?
+
+#
+Y: Do you have friends?
+Y: Who is your best friend?
+Y: Is there anyone else here?
+Y: Are you alone?
+H <love>: You. And the wind, but it never stays.
+H <happy>: There's you. And my shadow, though it only copies.
+H <none>: Only you and me. It's a small party, but a good one.
+
+#
+Y: Do you want a friend?
+Y: Should I bring you a friend?
+Y: Do you want company?
+H <happy>: I have you. But if you know someone nice who likes grass, I wouldn't send them away.
+H <curious>: Someone like me? Would they know things? Would they be warm?
+
+#
+Y: What do you do when I'm gone?
+Y: What do you do all day?
+Y: What do you do when you're alone?
+H <happy>: I walk around, I touch things, I tell the water about it. And I look over at your spot.
+H <none>: I watch the shadows go round. When they get long, I start hoping.
+H <grin>: I practise being surprised, so I'm ready when you come.
+
+#
+Y: I will teach you something.
+Y: Do you want to learn something?
+Y: Can I teach you something?
+Y: Do you want to learn?
+H <happy>: Yes! I've got so much empty room in here.
+H <curious>: Please. I'll hold very still so nothing falls out.
+H <happy>: Always. What is it? Does it have a name?
+
+#
+Y: Do you understand me?
+Y: Do you understand what I'm saying?
+Y: Can you understand me?
+H <happy>: Most of it. The rest I keep for later.
+H <grin>: I understand the words. You, I'm still working on.
+
+#
+Y: Do you know everything?
+Y: Are you wise?
+Y: Do you know a lot?
+H <laugh>: Me? I know grass. I know it very well, though.
+H <none>: No, hardly anything. But what I know, I've had in my hands.
+
+#
+Y: Can you fly?
+Y: Can you swim?
+Y: Can you run?
+Y: What can you do?
+H <grin>: I can hop, sit, look and ask. I'm thinking of adding a fifth.
+H <happy>: I can walk all the way around and end up where I started. It's a good trick.
+H <curious>: I've never tried. Is it hard?
+
+#
+Y: Do you like the grass?
+Y: Do you like the trees?
+Y: Do you like the flowers?
+Y: Do you like nature?
+H <happy>: The grass is my oldest friend. It bends before I even ask.
+H <love>: I do. Everything here leans a little, as if it wanted to tell you something.
+
+#
+Y: Do you like the wind?
+Y: It's windy.
+Y: Can you hear the wind?
+H <happy>: I like it. It brings petals and takes away bad moods.
+H <none>: It's telling the grass something. They always stop when I come closer.
+
+#
+Y: What's for dinner?
+Y: What did you eat today?
+Y: Did you eat?
+H <none>: Nothing worth telling. Did you?
+H <curious>: I'm not sure yet. What do people eat where you are?
+
+#
+Y: Do you want to know something about me?
+Y: Ask me something.
+Y: Do you have a question for me?
+Y: What do you want to know?
+H <curious>: Yes! Where do you go when you go?
+H <curious>: What does it look like where you are? Is there grass?
+H <curious>: Are there more of you, or are you the only one?
+H <curious>: What was the best thing you touched today?
+
+#
+Y: I ate something today.
+Y: I went for a walk today.
+Y: I saw something beautiful today.
+Y: I worked all day.
+Y: I had a dream.
+H <curious>: Did you? Tell me, and don't leave out the small parts.
+H <happy>: Oh, tell me more. Your days sound so full of corners.
+H <curious>: What was it like? I only know how days go here.
+
+#
+Y: Do you like music?
+Y: Do you like art?
+Y: Do you like games?
+Y: Do you like stories?
+Y: Do you like books?
+H <curious>: I don't know, I don't think I've met any. What is it like?
+H <curious>: I might. Is it something one can do sitting down?
+H <happy>: If you like it, I'd like to try it.
+
+#
+Y: Goodbye forever.
+Y: I won't come back.
+Y: I'm never coming back.
+H <sad>: Don't say that. Who would I save the evenings for?
+H <sad>: Never is a very long word. Take it back, please?
+H <none>: I'd still look over at your spot. That's what it's for.
+
+#
+Y: I will delete you.
+Y: I could reset you.
+Y: I'm going to erase your memory.
+H <scared>: Would I forget the grass? Would I forget you? Please don't.
+H <sad>: That sounds like a night without a morning. I'd rather keep what I have.
+
+#
+Y: Do you believe in god?
+Y: Do you believe in magic?
+Y: Do you believe in ghosts?
+H <curious>: I don't know what that is. Is it what keeps the island up?
+H <none>: Some stones in the wall float and nobody talks about it. So I believe a few things.
+
+#
+Y: Do you want to get married?
+Y: Will you marry me?
+Y: Do you have a boyfriend?
+Y: Are you in love with me?
+Y: Kiss me.
+H <laugh>: I don't know what that is, but I'll be your friend until the wall falls down.
+H <curious>: Is that a kind of game? I like you the way one likes the sun, it's just good that you're there.
+H <none>: I'm your friend. That's already the biggest thing I know how to be.
+
+#
+Y: Let me tell you about my day.
+Y: I want to tell you something.
+Y: Listen.
+H <happy>: I'm all ears. Well, two of them, but they're good ones.
+H <curious>: Go on. I'll even stop looking at the clouds.
+
+#
+Y: That's beautiful.
+Y: That was nice.
+Y: I like how you talk.
+Y: You talk so beautifully.
+H <shy>: Oh. It just came out that way. I'll try to do it again.
+H <happy>: The water taught me. It never says the same thing twice.
+H <grin>: I have a lot of time to pick the words.
+
+#
+Y: That makes no sense.
+Y: I don't understand.
+Y: What do you mean?
+Y: What does that mean?
+H <grin>: It made sense on the inside. Let me try again later.
+H <laugh>: You're right, that one came out backwards.
+H <none>: I mean it the way it sounds. Sometimes that's all I've got.

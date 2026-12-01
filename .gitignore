@@ -6,3 +6,5 @@ dist/
 /training/data/
 /training/checkpoints/
 __pycache__/
+/training/.venv/
+.env*.local

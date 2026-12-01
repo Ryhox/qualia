@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>qualia speed test</title>
+    <style>
+      body { margin: 0; padding: 24px; background: #f7f3ea; color: #3a3a46; font: 17px/1.5 system-ui, sans-serif; }
+      main { max-width: 640px; margin: 0 auto; }
+      button { font: inherit; padding: 10px 22px; border: 2px solid #3a3a46; border-radius: 12px; background: #fff; color: inherit; }
+      button:disabled { opacity: 0.4; }
+      p { margin: 10px 0; overflow-wrap: anywhere; }
+      .good { color: #4c7a45; }
+      .slow { color: #b0563f; }
+      .verdict { font-size: 22px; font-weight: 600; margin-top: 24px; }
+      .agent { font-size: 12px; opacity: 0.6; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>How fast would she speak here?</h1>
+      <p>Runs her language model with random weights. Takes about a minute. Nothing is uploaded.</p>
+      <button id="go" type="button">Start</button>
+      <div id="out" aria-live="polite"></div>
+    </main>
+    <script type="module" src="/src/speedtest.ts"></script>
+  </body>
+</html>

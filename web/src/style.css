@@ -101,6 +101,58 @@ body {
   }
 }
 
+.qi-ghost {
+  margin-left: -0.15em;
+  opacity: 0.4;
+}
+
+/* what can be typed after a slash, above the line */
+.qi-suggest {
+  position: absolute;
+  left: 50%;
+  bottom: calc(6.5vh + 2.2em);
+  transform: translateX(-50%);
+  min-width: 190px;
+  max-width: 80vw;
+  font-size: clamp(18px, 1.7vw, 24px);
+  color: var(--ink);
+  background: rgb(251 246 233 / 0.45);
+  border-radius: 0.5em;
+  pointer-events: auto;
+}
+
+.qi-suggest:empty {
+  display: none;
+}
+
+#ui.qi-night .qi-suggest {
+  background: rgb(28 32 54 / 0.5);
+}
+
+.qi-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.4em;
+  padding: 0.1em 0.5em;
+  border-radius: 0.4em;
+  opacity: 0.75;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.qi-option[aria-selected='true'] {
+  opacity: 1;
+  background: rgb(251 246 233 / 0.7);
+}
+
+#ui.qi-night .qi-option[aria-selected='true'] {
+  background: rgb(40 46 84 / 0.6);
+}
+
+.qi-option-help {
+  opacity: 0.6;
+}
+
 .qi-hint {
   position: absolute;
   left: 50%;
@@ -147,6 +199,14 @@ body {
 /* ---------------------------------------------------------------- debug */
 .lil-gui.root {
   pointer-events: auto;
+  --width: 340px;
+}
+
+.qi-mind {
+  padding: 6px 8px;
+  font: 11px/1.45 system-ui, sans-serif;
+  white-space: pre-wrap;
+  user-select: text;
 }
 
 /* ---------------------------------------------------------------- time HUD */
@@ -245,4 +305,605 @@ body {
     transform: scale(0.8);
     transform-origin: top left;
   }
+}
+
+/* ---------------------------------------------------------------- how far her mind is */
+.qi-progress {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px;
+  color: var(--ink);
+  font-size: 22px;
+  text-decoration: none;
+  pointer-events: auto;
+  transition: color 2.5s ease;
+}
+
+.qi-progress svg {
+  width: 46px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qi-progress:hover svg,
+.qi-progress:focus-visible svg {
+  stroke-width: 2.5;
+}
+
+.qi-progress:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: 2px;
+}
+
+.qi-drawing .qi-progress {
+  visibility: hidden;
+}
+
+@media (max-width: 600px) {
+  .qi-progress {
+    top: 14px;
+    right: 14px;
+    font-size: 18px;
+  }
+}
+
+/* ---------------------------------------------------------------- drawing sheet */
+.qd {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+  pointer-events: auto;
+  outline: none;
+  color: #3a3a46;
+  background: rgba(244, 239, 226, 0.62);
+  user-select: none;
+}
+
+.qd.show {
+  display: flex;
+}
+
+.qd-defs {
+  position: absolute;
+}
+
+.qd-sheet {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 230px;
+  gap: 26px;
+  align-items: center;
+  margin: auto;
+}
+
+.qd-canvas {
+  display: block;
+  width: min(74vh, calc(100vw - 480px));
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.qd-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 20px;
+  filter: url(#qd-boil);
+}
+
+.qd button,
+.qd input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+}
+
+.qd button {
+  cursor: pointer;
+}
+
+.qd-btn {
+  padding: 1px 9px 2px;
+  border: 1.6px solid transparent !important;
+  border-radius: 225px 18px 235px 15px / 15px 235px 18px 225px !important;
+}
+
+.qd-btn:hover,
+.qd-btn:focus-visible {
+  border-color: rgba(58, 58, 70, 0.35) !important;
+}
+
+.qd-btn.on {
+  border-color: #3a3a46 !important;
+  background: rgba(251, 250, 245, 0.75) !important;
+}
+
+.qd-colors {
+  display: grid;
+  grid-template-columns: repeat(4, 28px);
+  gap: 6px;
+  margin: 6px 0 4px;
+}
+
+.qd-color {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: var(--c) !important;
+  border: 1.6px solid rgba(58, 58, 70, 0.55) !important;
+  border-radius: 50% 46% 52% 48% !important;
+}
+
+.qd-color.on {
+  border: 3px solid #3a3a46 !important;
+  transform: scale(1.14);
+}
+
+.qd-color:focus-visible,
+.qd-width:focus-visible {
+  box-shadow: 0 0 0 2px rgba(58, 58, 70, 0.4);
+}
+
+.qd-widths {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.qd-width {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.45;
+}
+
+.qd-width::after {
+  content: '';
+  width: var(--w);
+  height: var(--w);
+  border-radius: 50%;
+  background: #3a3a46;
+}
+
+.qd-width.on {
+  opacity: 1;
+}
+
+.qd-name,
+.qd-own {
+  width: 100%;
+  padding: 2px 4px;
+  border-bottom: 1.6px solid rgba(58, 58, 70, 0.6) !important;
+  user-select: text;
+}
+
+.qd-name {
+  font-size: 28px !important;
+}
+
+.qd input::placeholder {
+  color: #3a3a46;
+  opacity: 0.5;
+}
+
+.qd-label {
+  margin-top: 8px;
+  opacity: 0.65;
+}
+
+.qd-chips,
+.qd-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 4px;
+}
+
+.qd-done {
+  margin-top: 16px;
+}
+
+.qd-place {
+  font-size: 23px !important;
+  border-color: #3a3a46 !important;
+}
+
+.qd-status {
+  min-height: 1.4em;
+  color: #a2504f;
+}
+
+@media (max-width: 860px) {
+  .qd-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    justify-items: center;
+  }
+
+  .qd-canvas {
+    width: min(92vw, 52vh);
+  }
+
+  .qd-side {
+    width: min(92vw, 520px);
+  }
+
+  .qd-tools {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  .qd-colors {
+    grid-template-columns: repeat(12, 22px);
+    gap: 4px;
+  }
+
+  .qd-color {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ---------------------------------------------------------------- hotbar */
+.qb {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-height: 78vh;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.qb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px 4px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+
+.qb-list:empty {
+  display: none;
+}
+
+.qb button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.qb-slot {
+  position: relative;
+  width: 72px;
+  flex: none;
+}
+
+.qb-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.qb-view,
+.qb-add {
+  border: 1.8px solid var(--ink) !important;
+  border-radius: 225px 22px 235px 18px / 18px 235px 22px 225px;
+}
+
+.qb-view {
+  display: block;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  background: rgba(251, 246, 233, 0.6);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.qb-view canvas {
+  display: block;
+  width: 400%;
+  height: 100%;
+  animation: qb-boil 0.667s steps(4) infinite;
+}
+
+@keyframes qb-boil {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.qb-slot.on .qb-view {
+  background: #fbf6e9;
+  transform: scale(1.1);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.qb-pick:hover .qb-view,
+.qb-add:hover {
+  background: rgba(251, 246, 233, 0.9);
+}
+
+.qb-pick:focus-visible .qb-view,
+.qb-add:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.qb-name {
+  max-width: 86px;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+.qb .qb-drop {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 22px;
+  height: 22px;
+  line-height: 18px;
+  font-size: 18px;
+  border-radius: 50%;
+  border: 1.4px solid #3a3a46;
+  color: #3a3a46;
+  background: #fbf6e9;
+  opacity: 0;
+}
+
+.qb-slot:hover .qb-drop,
+.qb-slot.on .qb-drop,
+.qb .qb-drop:focus-visible {
+  opacity: 1;
+}
+
+.qb .qb-add {
+  width: 46px;
+  height: 46px;
+  font-size: 30px;
+  line-height: 1;
+  background: rgba(251, 246, 233, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qb-view canvas {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .qb {
+    right: 4px;
+    transform: translateY(-50%) scale(0.8);
+    transform-origin: right center;
+  }
+}
+
+.qi-drawing .qi-input,
+.qi-drawing .qi-hint,
+.qi-drawing .qi-bubble,
+.qi-drawing .qb {
+  visibility: hidden !important;
+}
+
+.qd-color.on {
+  outline: 2px solid #3a3a46 !important;
+  outline-offset: 2px;
+}
+
+.qd-tool {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0 !important;
+}
+
+/* ---------------------------------------------------------------- remove a thing */
+.qx {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1.8px solid #3a3a46;
+  border-radius: 52% 48% 55% 45% / 48% 54% 46% 52%;
+  color: #3a3a46;
+  background: #fbf6e9;
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.qx.show {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.qx:hover,
+.qx:focus-visible {
+  color: #fbf6e9;
+  background: #d9534f;
+  outline: none;
+}
+
+.qi-drawing .qx {
+  visibility: hidden;
+}
+
+.qd-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.qx-dress:hover,
+.qx-dress:focus-visible {
+  background: #6f8f7b;
+}
+
+/* ---------------------------------------------------------------- drawing for her */
+.qd-facts-in {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.qd-for-wear,
+.qd.dress .qd-for-thing {
+  display: none;
+}
+
+.qd.dress .qd-for-wear {
+  display: flex;
+}
+
+.qd-wide {
+  width: 100%;
+}
+
+.qd-worn:hover {
+  color: #d9534f !important;
+}
+
+.qd input.qd-fade {
+  width: 100%;
+  accent-color: #3a3a46;
+  cursor: pointer;
+}
+
+.qd-sheet {
+  grid-template-columns: 178px minmax(0, 1fr) 230px;
+}
+
+.qd-stack {
+  position: relative;
+}
+
+.qd-canvas {
+  position: relative;
+  width: min(74vh, calc(100vw - 510px));
+}
+
+.qd-under {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.qd:not(.dress) .qd-head {
+  display: none;
+}
+
+.qd-tools .qd-tool {
+  width: 41px;
+  height: 41px;
+}
+
+@media (max-width: 860px) {
+  .qd-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qd-canvas {
+    width: min(92vw, 52vh);
+  }
+}
+
+.qd-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.qd .qd-thumb {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.qd-thumb .qb-view {
+  width: 40px;
+  height: 40px;
+  --ink: #3a3a46;
+}
+
+.qd-thumb:hover .qb-view,
+.qd-thumb:focus-visible .qb-view {
+  background: #fbfaf5;
+  box-shadow: 0 0 0 1.5px #3a3a46;
+}
+
+.qd-off {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  line-height: 15px;
+  text-align: center;
+  font-size: 16px;
+  border: 1.3px solid #3a3a46;
+  border-radius: 50%;
+  background: #fbf6e9;
+}
+
+.qd-thumb:hover .qd-off {
+  color: #fbf6e9;
+  background: #d9534f;
+}
+
+.qd-fade-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.qd-fade-row .qd-label {
+  margin: 0;
+  white-space: nowrap;
 }

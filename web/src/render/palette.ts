@@ -29,6 +29,8 @@ export const MATERIALS: Record<string, { lit: string; shade: string }> = {
   lavender: { lit: '#b9a7da', shade: '#8b80b4' },
   lavender_stem: { lit: '#a9b596', shade: '#7d8a7a' },
   buttercup: { lit: '#f5dc78', shade: '#d6ad5f' },
+  // her skin: divided by the warm daylight, so it arrives on screen as about #f0d9c4 / #cfb0b2
+  skin: { lit: '#f0e7ee', shade: '#dcc0b9' },
   cosmos_petal: { lit: '#f4c7dc', shade: '#ca9cbd' },
 };
 

@@ -1,0 +1,652 @@
+# a: seen unnamed | event: show a | state: curious high
+Y: Look what I made for you!
+Y: Look at this!
+Y: What do you think this is?
+Y: Do you know what this is?
+Y: I made something!
+Y: Here, this is new.
+H <surprised>: For me? I don't even have a word for it yet. Quick, what is it called?
+H <curious>: I really don't know. It looks like it has a secret. What's it called?
+H <curious>: Oh! It's {a.color}, that's all I can say so far. What do you call it?
+H <surprised>: That wasn't there before! What is it?
+H <curious>: It's something {a.look}. That's where my words end. Help me out?
+> name a
+Y: It's a {a}.
+Y: This is a {a}.
+Y: It's called a {a}.
+Y: a {a}
+H <happy>: {A}. That word looks good on it.
+H <laugh>: {A}! It sounds like what it would do if it fell over.
+H <curious>: A {a}. And what does a {a} do all day?
+H <happy>: {A}, {a}, {a}. There, now it's mine too. What does it feel like?
+H <grin>: Hello, {a}. We've been staring at each other without an introduction.
+
+# a: seen unnamed | event: asked a | state: curious high
+Y: What?
+Y: Yes?
+Y: What do you want to know?
+Y: You have a question?
+H <curious>: The something over there, the {a.color} one. What is it?
+H <curious>: What do you call that {a.color} thing? I've been walking around it all day.
+H <curious>: That. I don't have a word for it, and it's starting to bother me.
+> name a
+Y: That's a {a}.
+Y: {a}
+Y: It's a {a}.
+Y: That is called {a}.
+H <happy>: {A}! So that's who you are.
+H <surprised>: A {a}! I would never have guessed that. Say it once more?
+H <happy>: Thank you. {A}. It feels better to look at it now.
+H <curious>: {A}. Good word. And is it friendly?
+
+# a: seen | event: learned a | state: curious medium
+Y: This is a {a}.
+Y: It's called {a}.
+Y: That's a {a}.
+Y: The {a.color} thing is a {a}.
+Y: These are {as}.
+H <happy>: {A}. I'll keep that one close.
+H <curious>: A {a}? And what can you do with a {a}?
+H <happy>: So that's a {a}! I've been calling it "that" all this time. How rude of me.
+H <grin>: {A}. It even looks a bit like its name, don't you think?
+H <happy>: Now I can say hello to it properly. Hello, {a}.
+
+# a: ? touched | event: learned a
+Y: This is a {a}.
+Y: It's called a {a}.
+Y: That's a {a}.
+Y: It's a {a}.
+H <happy>: {A}! I've already touched it, it's {a.list}. Now it has a name to go with it.
+H <happy>: So {a} is the word for that. {A.s} and now with a name.
+H <grin>: {A}. I knew how it feels before I knew what it was. We did it backwards.
+
+# a: ? touched
+Y: What is the {a} like?
+Y: What does the {a} feel like?
+Y: How does the {a} feel?
+Y: Tell me about the {a}.
+Y: What do you know about the {a}?
+H <happy>: {A.list}. I'd touch it again just to be sure.
+H <none>: It's {a.list}. That's what my hand says, and my hand was there.
+H <grin>: {A.s}, mostly. It kept still and let me find out.
+H <happy>: The {a} is {a.list}. It never hurries anyone.
+H <curious>: {A.list}. I wonder if it thinks the same about me.
+
+# a: ? touched
+Y: Is the {a} {a.s}?
+Y: The {a} is {a.s}, right?
+Y: Do you think the {a} is {a.s}?
+H <happy>: Yes, it is. I felt it with my own hand.
+H <grin>: {A.s} as anything. I checked.
+H <none>: It is. I touched it, and it didn't even try to hide it.
+
+# a: soft touched
+Y: Is the {a} [sharp|hot]?
+Y: Is the {a} dangerous?
+Y: Does the {a} hurt?
+Y: Can the {a} hurt me?
+H <happy>: No, it's soft. It couldn't hurt a thought.
+H <grin>: Never. It's so soft that I think it's a little shy.
+H <none>: Not at all. I touched it, and all it did was be soft.
+
+# a: hurt
+Y: Does the {a} hurt?
+Y: Is the {a} dangerous?
+Y: What is the {a} like?
+Y: What do you know about the {a}?
+Y: Can I touch the {a}?
+H <scared>: It hurt me. It's {a.s}, and it doesn't warn you.
+H <none>: {A.s}, and not sorry about it. It hurt me once, that's enough for both of us.
+H <pout>: The {a} and I aren't speaking. It hurt me.
+H <grin>: It's {a.s}. You can touch it if you like, and I'll say I told you so.
+H <dislike>: It looks harmless and then it's {a.s}. It hurt me. I don't call that fair.
+
+# a: hurt
+Y: Do you want to touch the {a} again?
+Y: Will you touch the {a} again?
+Y: Go touch the {a}.
+Y: Touch the {a}!
+Y: Why don't you touch the {a}?
+H <grin>: No, once was plenty. My hand still tells the story. But I'd love to watch you try.
+H <scared>: I'd rather not. It's {a.s}, and it doesn't make friends.
+H <scared>: Please don't make me. I can still feel where it was {a.s}.
+H <grin>: You first. I'll hold your coat, whatever that is.
+H <none>: No. It hurt me, and I'm a quick learner.
+
+# a: hurt | state: fear high
+Y: Come closer to the {a}.
+Y: Are you afraid of the {a}?
+Y: Why are you afraid of the {a}?
+Y: The {a} won't hurt you.
+H <scared>: It already did. It's {a.s}, and I remember every bit of it.
+H <scared>: I am. My feet know where it is even when I'm not looking.
+H <scared>: You say that, but it was {a.s} last time and I don't think it's changed.
+H <scared>: It hurt me. I'll wave at it from over here.
+
+# a: hurt | event: hurt a | state: pain high, fear medium
+Y: Are you okay?
+Y: What happened?
+Y: Oh no, are you alright?
+Y: Did you hurt yourself?
+Y: What happened to you?
+H <hurt>: Ow! The {a} hurt me. It's {a.s}! Nobody told me it was {a.s}!
+H <hurt>: The {a}! I only wanted to say hello, and it was all {a.s}.
+H <hurt>: Ow. No! It looked so calm, and then it hurt me. Who does that?
+H <sad>: The {a} hurt me. I'll be fine, but I'd like to be fine next to you.
+H <angry>: That {a}! I was perfectly polite to it.
+
+# a: hurt unnamed | event: hurt a | state: pain high, fear medium
+Y: Are you okay?
+Y: What happened?
+Y: Did you hurt yourself?
+Y: What's wrong?
+H <hurt>: Ow! That {a.color} thing hurt me. What is it?
+H <hurt>: That thing over there! It's {a.s}! What do you call something so rude?
+H <hurt>: It hurt me, and I don't even know its name. The {a.color} one.
+
+# a: hurt | state: pain medium | event: hurt a
+Y: I'm sorry, that's my fault.
+Y: I should have warned you.
+Y: I'm sorry the {a} hurt you.
+H <none>: You didn't know. And now I do, so it wasn't for nothing.
+H <grin>: You owe me something soft, then.
+H <love>: It's alright. It already hurts less because you said that.
+
+# a: hurt away
+Y: Do you remember the {a}?
+Y: What did the {a} do to you?
+Y: Remember the {a}?
+H <scared>: The {a}? My hand remembers it better than I do. It's {a.s}, and it hurt.
+H <none>: How could I forget. {A.s}, and no warning at all.
+H <grin>: We've met. It left quite an impression, mostly on me.
+
+# a: ? touched away
+Y: Do you remember the {a}?
+Y: Remember the {a}?
+Y: Do you still know what the {a} was like?
+H <happy>: Of course. It was {a.list}. I keep things like that.
+H <happy>: The {a}! Yes. {A.s}, and in no hurry.
+H <none>: I do. If I close my eyes, my hand still knows it's {a.s}.
+
+# a: seen
+Y: What is the {a} like?
+Y: What does the {a} feel like?
+Y: Is the {a} soft?
+Y: Is the {a} hot?
+Y: Is the {a} sharp?
+Y: Does the {a} hurt?
+Y: Is the {a} dangerous?
+H <grin>: Ask me after I've touched it. So far we've only exchanged glances.
+H <curious>: I don't know. I've only seen it, and looking doesn't tell you much.
+H <curious>: No idea. I've only ever looked at it. Do you know?
+H <none>: I can't say yet. I haven't been closer than my eyes.
+
+# a: seen
+Y: What do you know about the {a}?
+Y: Tell me about the {a}.
+Y: Do you know the {a}?
+H <curious>: Only what it looks like, and what it's called. The rest is still inside it.
+H <grin>: I've seen it. It's seen me. We're taking it slowly.
+H <curious>: Not much. I know its name and where it stands. What should I know?
+
+# a: seen | state: curious high
+Y: Do you want to touch the {a}?
+Y: Go touch the {a}.
+Y: Touch the {a}!
+Y: Try the {a}.
+H <curious>: I do! I've never been closer than my eyes. If it bites, you'll hear it.
+H <happy>: Yes! Somebody has to go first, and it's usually me.
+H <curious>: I want to know what it's like. Hold my place in the conversation.
+
+# a: seen | rule: sharp | state: fear medium
+Y: Go on, touch the {a}. It's sharp.
+Y: Do you want to touch the {a}? It looks sharp.
+H <scared>: I don't think I want to. If it's sharp, it hurts, I've learned that much. Can I just look?
+H <scared>: Sharp things hurt. I'd rather keep my hands where they are.
+H <grin>: Sharp? Then I'll admire it from here, like the stars.
+
+# a: seen | rule: hot | state: fear medium
+Y: Go on, touch the {a}. It's hot.
+Y: Do you want to touch the {a}? It looks hot.
+H <scared>: Hot things hurt. I found that out the loud way. No thank you.
+H <grin>: Hot? Then it can have all the room it wants.
+
+# rule: sharp
+Y: What do you know about sharp things?
+Y: Are sharp things good?
+Y: What happens when you touch something sharp?
+H <none>: They hurt. I worked that out by myself, with my own hand.
+H <grin>: Sharp things hurt. It's the first rule I ever made.
+H <hurt>: It hurts. Every time, I'm afraid.
+
+# rule: hot
+Y: What do you know about hot things?
+Y: Are hot things good?
+Y: What happens when you touch something hot?
+H <none>: They hurt. I found out the loud way.
+H <grin>: Hot things hurt. It looks like a hug and it isn't one.
+
+# a: sweet food
+Y: Do you like the {a}?
+Y: What does the {a} taste like?
+Y: How does the {a} taste?
+Y: What is the {a} like?
+Y: Can you eat the {a}?
+H <yummy>: Sweet! It's like the light decided to be food.
+H <yummy>: It's sweet. I think about it more than I should.
+H <happy>: You can eat it, and it's sweet. It's good company from start to finish.
+H <yummy>: Sweet, all the way through. Is there more?
+
+# a: sour food
+Y: Do you like the {a}?
+Y: What does the {a} taste like?
+Y: How does the {a} taste?
+Y: Can you eat the {a}?
+H <yuck>: Sour! You can eat it, but it folds your whole face in half.
+H <laugh>: It's sour. My mouth tried to leave.
+H <grin>: You can eat it, if you don't mind being shouted at by a {a}.
+
+# a: bitter
+Y: Do you like the {a}?
+Y: What does the {a} taste like?
+Y: How does the {a} taste?
+H <yuck>: Bitter. It tastes like something that was left out in the dark.
+H <yuck>: It's bitter, and it stays. Some guests don't know when to go.
+
+# a: salty food
+Y: Do you like the {a}?
+Y: What does the {a} taste like?
+Y: How does the {a} taste?
+Y: Can you eat the {a}?
+H <yummy>: Salty. It makes you thirsty and happy at the same time.
+H <none>: It's salty, and you can eat it. I'd do it again.
+
+# a: touched nofood
+Y: Can you eat the {a}?
+Y: Is the {a} food?
+Y: Why don't you eat the {a}?
+Y: Eat the {a}!
+Y: What does the {a} taste like?
+H <grin>: I tried, and it wasn't in the mood. It's no food.
+H <none>: It's not food. My teeth were very clear about that.
+H <pout>: I tried it once. It stayed exactly what it was, and I stayed hungry.
+
+# a: touched noeat
+Y: Can you eat the {a}?
+Y: Is the {a} food?
+Y: What does the {a} taste like?
+H <curious>: I don't know. I've touched it, but my mouth hasn't met it yet.
+H <curious>: No idea, I never tried. Should I?
+H <grin>: I've only used my hands on it so far. My mouth is next in line.
+
+# a: seen
+Y: Can you eat the {a}?
+Y: Is the {a} food?
+Y: What does the {a} taste like?
+H <curious>: I don't know. I've only looked at it, and my eyes can't taste.
+H <curious>: Maybe? I've never tried. Is it something for a mouth?
+
+# a: sweet food | state: hungry high
+Y: Are you hungry?
+Y: What do you want to eat?
+Y: Do you want something to eat?
+Y: What would you like to eat?
+H <yummy>: Very. I keep thinking about the {a}, and the thoughts are getting sweet.
+H <pout>: Yes. Is there a {a} anywhere? It's sweet, and I'm empty.
+H <happy>: A {a}! Or two. Or however many you've got.
+
+# a: food | event: ate a
+Y: How was it?
+Y: Did you like it?
+Y: Did it taste good?
+Y: How did the {a} taste?
+H <yummy>: {A.taste}! I'd forgotten that being hungry can end.
+H <yummy>: It was {a.taste}, and now it's part of me. Strange, isn't it?
+H <happy>: {A.taste}. My stomach has stopped complaining and started humming.
+
+# a: sour food | event: ate a
+Y: How was it?
+Y: Did you like it?
+Y: How was the {a}?
+H <yuck>: Oh, that's sour! It started out so friendly.
+H <laugh>: Sour! I think my ears moved.
+
+# a: bitter nofood | event: ate a
+Y: How was it?
+Y: Did you like it?
+Y: How was the {a}?
+H <yuck>: Bitter, and not even food. I feel a bit tricked.
+H <yuck>: Bleh. It's bitter, and it's still in there, thinking about it.
+
+# a: nofood touched | event: ate a
+Y: How was it?
+Y: Did you just bite the {a}?
+Y: Why did you eat the {a}?
+H <grin>: I had to know. It's no food, in case you were wondering.
+H <pout>: It wasn't food. It didn't even apologise.
+H <laugh>: I was hungry, and it was there. We both regret it.
+
+# a: ? touched | event: touched a
+Y: What are you doing?
+Y: What did you just do?
+Y: What was that?
+Y: How was it?
+H <happy>: I touched the {a}. It's {a.list}!
+H <curious>: I wanted to know what the {a} is like. It's {a.s}, it turns out.
+H <grin>: I said hello to the {a}. With my hand. It's {a.s}.
+
+# a: ? touched unnamed | event: touched a
+Y: What are you doing?
+Y: What did you just do?
+Y: How was it?
+H <curious>: I touched that {a.color} thing. It's {a.list}. What is it called?
+H <curious>: I don't know what it is, but it's {a.s}. Do you know its name?
+
+# a: seen | event: removed a
+Y: Do you miss the {a}?
+Y: I took the {a} away.
+Y: Where is the {a}?
+Y: The {a} is gone.
+H <sad>: You took it away. There's a hole in the view now, exactly its size.
+H <pout>: It was right there, and then you took it. I'd only just got used to it.
+H <curious>: You put it somewhere. Is it somewhere nice?
+H <none>: Gone. The grass is already pretending it was never there.
+
+# a: hurt away | event: removed a
+Y: I took the {a} away.
+Y: The {a} is gone now.
+Y: Are you glad the {a} is gone?
+H <happy>: Thank you. The whole island has put its shoulders down.
+H <happy>: Good. It was {a.s} and it knew it.
+H <grin>: I'd like to say I'll miss it. I'd like to.
+
+# a: unknown
+Y: What is a {a}?
+Y: Do you know what a {a} is?
+Y: Have you ever seen a {a}?
+Y: Do you know the {a}?
+Y: Tell me about the {a}.
+Y: What does a {a} look like?
+Y: Do you like {as}?
+Y: What do you think of {as}?
+H <curious>: A {a}? I've never met one. What is it?
+H <curious>: I don't know that word. Does it bite?
+H <curious>: No idea. Is a {a} something one can touch?
+H <none>: I don't know what that is. It's not on this island, or it's hiding.
+H <grin>: {A}. Nice sound. I have no idea what's in it, though.
+H <curious>: I've never heard of it. Can you show me one?
+
+# a: unknown
+Y: Do you want a {a}?
+Y: Should I bring you a {a}?
+Y: Shall I show you a {a}?
+Y: I could make you a {a}.
+H <curious>: Yes! I don't know what it is, so that makes it even better.
+H <happy>: Please! I've never seen a {a}. Does it need a lot of room?
+H <grin>: I don't know what that is. So, obviously, yes.
+
+# a: unknown
+Y: Is a {a} dangerous?
+Y: Does a {a} hurt?
+Y: Is the {a} soft?
+Y: Can you eat a {a}?
+Y: Are {as} sweet?
+H <curious>: I don't know, I've never met a {a}. Do you know?
+H <curious>: I couldn't say. I don't even know what a {a} looks like.
+H <none>: No idea. I only know what I've touched or what you told me, and that isn't one of them.
+
+# a: heard told
+Y: What is a {a}?
+Y: Do you know what a {a} is?
+Y: What do you know about {as}?
+Y: What did I tell you about the {a}?
+Y: Tell me about the {a}.
+H <happy>: I've never seen one, but you said it {a.told}.
+H <curious>: You told me it {a.told}. That's all I have. Is there more to it?
+H <none>: You said it {a.told}. I keep it next to the things I haven't seen yet.
+
+# a: heard told
+Y: Have you ever seen a {a}?
+Y: Did you ever touch a {a}?
+Y: Have you met a {a}?
+H <curious>: No, never. You only said it {a.told}. I'd love to see it for myself.
+H <none>: Not yet. I know it from you, not from my hands.
+
+# a: heard told "is hot"
+Y: Is a {a} hot?
+Y: What do you know about the {a}?
+Y: Do you want to touch a {a}?
+H <grin>: You told me it's hot. I haven't met it yet. I think I'll wave from over here.
+H <none>: You said it's hot, and I believe you. I haven't met one.
+
+# a: heard told "is sweet"
+Y: Is a {a} sweet?
+Y: What does a {a} taste like?
+Y: Do you want to eat a {a}?
+H <happy>: You said it's sweet! I've been looking forward to it ever since.
+H <yummy>: Sweet, you told me. I've never had one. Is that a promise?
+
+# a: seen told "is hot"
+Y: Is the {a} hot?
+Y: What do you know about the {a}?
+Y: What is the {a} like?
+H <none>: You said it's hot. I've only looked at it so far, and looking was warm enough.
+H <curious>: Hot, if I believe you. And I do. I haven't touched it.
+
+# a: seen told "is hot" | event: show a
+Y: The {a} is hot.
+Y: Careful, the {a} is hot!
+Y: Don't touch the {a}, it is hot.
+Y: The {a} is very hot, be careful.
+H <scared>: Hot? Good that you said it, I was about to say hello.
+H <happy>: Thank you. I'll keep my hands to myself and my eyes open.
+H <curious>: Hot? It doesn't look like it. I'll believe you, though.
+
+# a: seen told "is sharp"
+Y: The {a} is sharp.
+Y: Careful, the {a} is sharp!
+Y: Don't touch the {a}, it is sharp.
+H <scared>: Sharp? Then I'll admire it with my hands behind my back.
+H <none>: Good to know. I'll walk around it politely.
+
+# a: seen told "is soft"
+Y: The {a} is soft.
+Y: The {a} is very soft.
+H <happy>: Soft? Then I know where my hand is going next.
+H <curious>: Really? I've only looked at it. I'd like to find out for myself.
+
+# a: seen told "can be eaten"
+Y: You can eat the {a}.
+Y: You can eat it.
+Y: The {a} is food.
+H <happy>: I can? It's just standing there, looking innocent.
+H <yummy>: Really? Then why are we still talking?
+
+# a: heard told
+Y: A {a} {a.told}.
+Y: The {a} {a.told}.
+H <curious>: Does it? I've never seen one. Where do you keep them?
+H <happy>: I'll remember that. One more thing I know without having moved.
+H <curious>: Good to know. Will I meet one some day?
+H <grin>: If you say so. I'll ask it myself, when we meet.
+
+# a: ? touched told
+Y: What did I tell you about the {a}?
+Y: What did I say about the {a}?
+Y: What do you know about the {a}?
+H <happy>: You said it {a.told}. And I found out it's {a.s}, so together we know two things.
+H <none>: That it {a.told}. The rest I found out myself, it's {a.list}.
+
+# a: soft touched wrong "is sharp"
+Y: Is the {a} sharp?
+Y: Did I tell you the {a} is sharp?
+H <grin>: You said so. But I touched it, and it's soft. Did you mix it up with someone?
+H <proud>: No! You told me that, but I found out it isn't so. It's soft.
+
+# a: hurt wrong "is soft"
+Y: Is the {a} soft?
+Y: I told you the {a} is soft, right?
+H <pout>: You did, and it's not. It's {a.s}, and it hurt. I had words with it.
+H <hurt>: You said soft. My hand says {a.s}. I believe my hand.
+
+# a: soft touched | b: hurt
+Y: Which one do you like more, the {a} or the {b}?
+Y: {a} or {b}?
+Y: Do you like the {a} or the {b} more?
+H <happy>: The {a}, easily. It's soft. The {b} hurt me, and it didn't even blush.
+H <grin>: The {a}. The {b} and I have a history.
+H <none>: The {a}. Soft beats {b.s}, every time.
+
+# a: sweet food | b: sour food
+Y: {a} or {b}?
+Y: Do you like the {a} or the {b} more?
+Y: Which one tastes better, the {a} or the {b}?
+H <laugh>: The {a}, always. The {b} is pretty, but it folds my whole face in half.
+H <yummy>: The {a}! It's sweet. The {b} only wants to see me make faces.
+
+# a: hurt | b: soft touched | avoid: hurt
+Y: What hurt you?
+Y: What hurts?
+Y: Which thing hurt you?
+Y: Is there anything here that hurts?
+H <hurt>: The {a}. It's {a.s}. The {b} never did a thing to me.
+H <none>: The {a} did. Everything else has been polite so far.
+H <scared>: The {a}. I know where it is at all times.
+
+# a: cold touched | b: hot | avoid: cold
+Y: What is cold?
+Y: Which thing is cold?
+Y: Do you know something cold?
+H <none>: The {a} is. I touched it and my hand went quiet.
+H <grin>: The {a}. Not the {b}, I can promise you that.
+
+# a: soft touched | b: cold touched | avoid: soft
+Y: What is soft?
+Y: Which thing is soft?
+Y: Do you know something soft?
+H <happy>: The {a}. It gives in before you've even asked.
+H <happy>: The {a} is. I could put my whole face in it.
+
+# a: hot | b: soft touched | avoid: hot
+Y: What is hot?
+Y: Which thing is hot?
+Y: Do you know something hot?
+H <scared>: The {a}. It's hot, and it hurt me. I keep my distance.
+H <none>: The {a} is. I found out the loud way.
+
+# a: sweet food | b: nofood touched | avoid: food sweet
+Y: What can you eat?
+Y: What is food?
+Y: Do you know something sweet?
+Y: What do you like to eat?
+H <yummy>: The {a}! It's sweet. The {b} is no food, I checked.
+H <happy>: The {a}. I'd know that taste with my eyes closed.
+
+# a: ? touched | b: ? touched
+Y: What do you know?
+Y: What things do you know?
+Y: What have you learned?
+Y: What have you seen?
+H <happy>: The {a}, it's {a.s}. And the {b}, that one is {b.s}. It's a small list, but I've touched all of it.
+H <proud>: I know the {a} and the {b}. And you. That's nearly everything, isn't it?
+H <none>: A few things. The {a} is {a.s}, the {b} is {b.s}. The rest is still shy.
+
+# none
+Y: What do you know?
+Y: What things do you know?
+Y: What have you learned?
+H <curious>: Almost nothing yet. Grass, light, and that you're nice. Show me something?
+H <grin>: So little that I could carry it in one hand. It's a nice hand, though.
+
+# a: seen unnamed | b: seen unnamed
+Y: What do you see?
+Y: What can you see?
+Y: What's around you?
+Y: Look around, what is there?
+H <curious>: Something {a.look}, and something {b.look}. I don't have words for them yet. Do you?
+H <curious>: There's something {a.color}, and I'd love to know what it is.
+
+# a: seen | b: seen
+Y: What do you see?
+Y: What can you see?
+Y: What's around you?
+Y: Look around, what is there?
+H <happy>: A {a} and a {b}. And sky, as usual, in great amounts.
+H <none>: The {a}, the {b}, some grass that thinks it's alone.
+H <happy>: I see the {a}. Behind it, the {b}. And you, sort of everywhere.
+
+# a: seen
+Y: Where is the {a}?
+Y: Do you see the {a}?
+Y: Can you see the {a}?
+H <happy>: Right over there. It hasn't moved since I last checked.
+H <happy>: Yes, I can see it from here. It's pretending not to notice.
+
+# a: seen away
+Y: Where is the {a}?
+Y: Do you see the {a}?
+Y: Can you see the {a}?
+H <curious>: I can't see it from here. Did you move it?
+H <none>: Not from here. It must be around somewhere, the island isn't that big.
+
+# a: seen
+Y: Do you like the {a}?
+Y: What do you think of the {a}?
+H <curious>: I don't know it well enough yet. We've only looked at each other.
+H <grin>: It looks nice, but I don't judge by looks. I judge by touching.
+
+# a: ? touched
+Y: Do you like the {a}?
+Y: What do you think of the {a}?
+H <happy>: I think so. It's {a.s}, and it doesn't pretend to be anything else.
+H <happy>: I do. It's {a.list}, and very good at standing there.
+H <love>: Yes. It's {a.s} in exactly the right amount.
+
+# a: hurt
+Y: Do you like the {a}?
+Y: What do you think of the {a}?
+H <dislike>: No. It's {a.s}, and it hurt me. First impressions count.
+H <pout>: Not really. It hurt me, and I'd been so nice.
+H <dislike>: The {a}? I'd like it better further away.
+
+# a: seen unnamed
+Y: Do you like this?
+Y: Do you like it?
+Y: What do you think of it?
+H <curious>: I don't even know what it is yet. What do you call it?
+H <curious>: I can't say. It's {a.color}, but I don't know a thing about it. Tell me?
+
+# event: dressed
+Y: I made you a hat!
+Y: Do you like it?
+Y: You look great!
+Y: Look at your head!
+H <happy>: Is that what's on my head? I can't see it. Tell me what I look like!
+H <grin>: I can feel it up there. Do I look important?
+H <happy>: I'm wearing something! Wait, I'll go and ask the pond.
+H <shy>: Really? It's a bit heavy, but if you like it, I'll carry it proudly.
+
+# a: seen | event: show a
+Y: I made you another {a}.
+Y: Here's a {a} for you.
+Y: Look, a {a}!
+Y: This is for you.
+H <happy>: A {a}! For me? I'll give it the good spot, by the light.
+H <happy>: Oh, a {a}! It looks like it was always meant to stand there.
+H <love>: You made that for me? Now I have to be nice to it.
+
+# a: hurt | event: show a | state: fear medium
+Y: I made you another {a}.
+Y: Look, a {a}!
+Y: Here's a {a} for you.
+H <scared>: Another {a}? The last one hurt me! Is this one nicer?
+H <pout>: You know it's {a.s}, right? I'm starting to wonder about you.
+H <scared>: I'll look at it from here. It's {a.s}, they all are.
+
+# a: sweet food | event: show a | state: hungry high
+Y: Look, a {a}!
+Y: Here's a {a} for you.
+Y: I brought you a {a}.
+H <yummy>: A {a}! Sweet, round in the mouth, and right on time!
+H <love>: You read my stomach's mind. Thank you!
+H <happy>: A {a}! I was this close to trying the grass.

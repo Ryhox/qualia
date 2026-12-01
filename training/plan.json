@@ -1,0 +1,4 @@
+{
+  "lines": 280000,
+  "note": "Lines of dialogue to generate (about 8 per conversation). Read by localhost:5173/progress and by the generator."
+}

@@ -1,6 +1,7 @@
 import { Group, Object3D } from 'three';
 import type { Models } from './assets';
 import { heightAt } from '../world/terrainShape';
+import { FORD_TOP, fordStones } from '../world/fords';
 import type { Placement } from '../world/layout';
 import { worldState } from '../engine/worldState';
 
@@ -42,6 +43,20 @@ export class PropRegistry {
     this.items.push(item);
     worldState.emit('object_added', { id: item.id, kind, variant: p.variant, x: p.x, z: p.z });
     return item;
+  }
+
+  /** Stepping stones through the streams (scenery: nothing to walk around). */
+  placeFords(): void {
+    const src = this.models.stones.get('stone_flat');
+    if (!src) return;
+    for (const s of fordStones()) {
+      const obj = src.clone(true);
+      // stone_flat is 0.34 high: sunk so that only its flat top looks out of the water
+      obj.scale.set(s.scale, 1.15, s.scale);
+      obj.position.set(s.x, FORD_TOP + 0.02 - 0.34 * 1.15, s.z);
+      obj.rotation.y = s.rot;
+      this.group.add(obj);
+    }
   }
 
   /** Footprints for other systems (grass density, walking around obstacles). */
