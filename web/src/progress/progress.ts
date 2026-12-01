@@ -9,11 +9,13 @@ interface Stage {
   step: number;
   steps: number;
   left?: number;
+  /** Seconds it took so far, without breaks (missing in older reports). */
+  spent?: number;
 }
 interface Model {
   size: string;
   stages: Stage[];
-  testing: { state: State; checked: number; passed: number; total: number };
+  testing: { state: State; checked: number; passed: number; total: number; spent?: number };
   exported: boolean;
   bytes: number;
 }
@@ -22,8 +24,11 @@ interface Report {
   now: number;
   /** Seconds between updates on average (only in what is published). */
   every?: number;
-  generated: { lines: number; target: number; perMinute: number; state: State; left?: number };
-  tokenizer: { vocab: number } | null;
+  /** Guesses of how long each step takes (missing in older reports). */
+  minutes?: Record<string, number | Record<string, number>>;
+  chats?: { chats: number; lines: number; target: number; state: State; spent?: number };
+  generated: { lines: number; target: number; perMinute: number; state: State; left?: number; spent?: number };
+  tokenizer: { vocab: number; spent?: number } | null;
   models: Model[];
 }
 /** Every bar has its own pencil. */
@@ -36,6 +41,10 @@ interface Checkpoint {
   /** 0..1 */
   part: number;
   facts: string[];
+  spent?: number;
+  left?: number;
+  /** Guess of how long it takes (minutes). */
+  guess?: number;
 }
 
 /** How often it looks (ms): straight from the disk on the dev server, from GitHub online. */
@@ -61,18 +70,52 @@ function random(seed: number): () => number {
   };
 }
 
+/** Full percents (a rounding error must not cost one). */
+const whole = (part: number) => Math.floor(part * 100 + 1e-6);
+
+/** How long it took, or takes so far. */
+const took = (c: Checkpoint) => (c.spent ? [`${c.state === 'done' ? 'took' : 'so far'} ${duration(c.spent)}`] : []);
+
 const left = (s: { state: State; left?: number }) => (s.state === 'running' && s.left ? [`${duration(s.left)} left`] : []);
+
+/** A step needs at least this share of the bar, or its dot and words would cover the next. */
+const LEAST = 0.12;
+
+/** How much of the bar each step gets: as long as it took, or will take. */
+function shares(list: Checkpoint[]): number[] {
+  const time = list.map((c) => {
+    const spent = c.spent ?? 0;
+    if (c.state === 'done' && spent) return spent;
+    return c.left ? spent + c.left : Math.max(spent, (c.guess ?? 0) * 60);
+  });
+  const total = time.reduce((a, b) => a + b, 0);
+  if (!total) return list.map(() => 1 / list.length);
+  // the short ones get the least, the others share the rest
+  let small = new Set<number>();
+  for (;;) {
+    const rest = 1 - small.size * LEAST;
+    const long = time.reduce((n, t, i) => (small.has(i) ? n : n + t), 0);
+    const part = time.map((t, i) => (small.has(i) ? LEAST : (t / long) * rest));
+    const more = new Set(part.flatMap((p, i) => (p <= LEAST ? [i] : [])));
+    if (more.size === small.size || more.size === list.length) return part;
+    small = more;
+  }
+}
 
 /** Done once, for all models. */
 function shared(r: Report): Checkpoint[] {
+  const guess = (what: string) => r.minutes?.[what] as number | undefined;
   const g = r.generated;
+  const c = r.chats;
   return [
-    { name: 'dialogues', state: g.state, part: g.lines / Math.max(1, g.target), facts: [`${number(g.lines)} of ${number(g.target)} lines`, ...left(g)] },
-    { name: 'tokenizer', state: r.tokenizer ? 'done' : 'waiting', part: r.tokenizer ? 1 : 0, facts: [r.tokenizer ? `${number(r.tokenizer.vocab)} word pieces` : STATE.waiting] },
+    ...(c ? [{ name: 'by hand', state: c.state, part: c.state === 'done' ? 1 : c.chats / Math.max(1, c.target), facts: [`${number(c.chats)} chats`, `${number(c.lines)} lines`], spent: c.spent, guess: guess('chats') }] : []),
+    { name: 'dialogues', state: g.state, part: g.lines / Math.max(1, g.target), facts: [`${number(g.lines)} of ${number(g.target)} lines`, ...left(g)], spent: g.spent, left: g.left, guess: guess('dialogues') },
+    { name: 'tokenizer', state: r.tokenizer ? 'done' : 'waiting', part: r.tokenizer ? 1 : 0, facts: [r.tokenizer ? `${number(r.tokenizer.vocab)} word pieces` : STATE.waiting], spent: r.tokenizer?.spent, guess: guess('tokenizer') },
   ];
 }
 
-function own(m: Model): Checkpoint[] {
+function own(m: Model, r: Report): Checkpoint[] {
+  const guess = (what: string) => (r.minutes?.[m.size] as Record<string, number> | undefined)?.[what];
   const t = m.testing;
   // a model that has not passed is not finished, even if its file is there
   const ready = m.exported && t.state === 'done';
@@ -82,20 +125,25 @@ function own(m: Model): Checkpoint[] {
       state: s.state,
       part: s.state === 'done' ? 1 : s.steps ? s.step / s.steps : 0,
       facts: [s.steps ? `${number(s.step)} of ${number(s.steps)} steps` : STATE[s.state], ...left(s)],
+      spent: s.spent,
+      left: s.left,
+      guess: guess(s.name),
     })),
     {
       name: 'testing',
       state: t.state,
       part: t.total ? t.passed / t.total : 0,
       facts: [`${t.passed} of ${t.total} passed`, ...(t.state === 'running' ? [`${t.checked} checked`] : t.state === 'stopped' ? ['not good enough yet'] : [])],
+      spent: t.spent,
+      guess: guess('testing'),
     },
-    { name: 'in the app', state: ready ? 'done' : 'waiting', part: ready ? 1 : 0, facts: [ready ? `${(m.bytes / 1e6).toFixed(1)} MB` : STATE.waiting] },
+    { name: 'in the app', state: ready ? 'done' : 'waiting', part: ready ? 1 : 0, facts: [ready ? `${(m.bytes / 1e6).toFixed(1)} MB` : STATE.waiting], guess: guess('app') },
   ];
 }
 
 const MARK: Record<State, string> = {
   waiting: '',
-  running: '<g class="pencil"><path d="M8 24l2-7 9-9 5 5-9 9z"/></g>',
+  running: '',
   stopped: '<path d="M12 10v12M20 10v12"/>',
   done: '<path d="M9 17l5 6L24 10"/>',
 };
@@ -109,23 +157,30 @@ function view(title: string, about: string, list: Checkpoint[], seed: number): s
   const W = 1000;
   const H = 44;
   const rnd = random(seed);
-  const each = W / list.length;
+  const share = shares(list);
+  /** Where each step begins (0..1). */
+  const from = share.map((_, i) => share.slice(0, i).reduce((a, b) => a + b, 0));
   let hatch = '';
-  list.forEach((c, i) => {
-    const end = (i + Math.min(1, c.part)) * each;
-    for (let x = i * each + 6; x < end - 4; x += 11) {
-      hatch += `M${x.toFixed(1)} ${(H - 8 - rnd() * 3).toFixed(1)}L${Math.min(end, x + 15 + rnd() * 8).toFixed(1)} ${(8 + rnd() * 3).toFixed(1)}`;
-    }
-  });
-  const part = list.reduce((n, c) => n + Math.min(1, c.part), 0) / list.length;
-  return `<article style="--pencil:${PENCIL[title] ?? '#5f7d6e'}"><header><h2>${title}</h2><p>${about}</p><strong>${Math.floor(part * 100)} %</strong></header>
-    <div class="track" role="progressbar" aria-label="${title}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(part * 100)}">
+  const filled = list.map((c, i): [number, number] => [from[i] * 100, (from[i] + Math.min(1, c.part) * share[i]) * 100]);
+  // one stroke for every percent; the one being worked on grows
+  for (let k = 0; k < 100; k++) {
+    const x = k * (W / 100) + 3;
+    const [low, high, lean] = [H - 8 - rnd() * 3, 8 + rnd() * 3, 13 + rnd() * 7];
+    const much = filled.reduce((n, [a, b]) => n + Math.max(0, Math.min(b, k + 1) - Math.max(a, k)), 0);
+    if (much > 0.02) hatch += `M${x.toFixed(1)} ${low.toFixed(1)}L${Math.min(W - 6, x + lean * much).toFixed(1)} ${(low + (high - low) * much).toFixed(1)}`;
+  }
+  const part = filled.reduce((n, [a, b]) => n + b - a, 0) / 100;
+  const total = list.reduce((n, c) => n + (c.spent ?? 0), 0);
+  const below = [about, ...(total ? [`${duration(total)} of work so far`] : [])].filter(Boolean).join(', ');
+  const percent = whole(part);
+  return `<article style="--pencil:${PENCIL[title] ?? '#5f7d6e'}"><header><h2>${title}</h2><p>${below}</p><strong>${percent} %</strong></header>
+    <div class="track" role="progressbar" aria-label="${title}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
       <svg class="bar fill" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${hatch}" vector-effect="non-scaling-stroke"/></svg>
       <svg class="bar line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
         <path d="M7 5Q260 2 520 4T${W - 6} 3Q${W + 1} ${H / 2} ${W - 4} ${H - 4}Q700 ${H - 1} 480 ${H - 3}T5 ${H - 4}Q-1 ${H / 2} 7 5Z" vector-effect="non-scaling-stroke"/>
-      </svg>${list.map((c, i) => dot(c, ((i + 1) / list.length) * 100)).join('')}
+      </svg>${list.map((c, i) => dot(c, (from[i] + share[i]) * 100)).join('')}
     </div>
-    <ol>${list.map((c) => `<li class="${c.state}"><b>${c.name}</b>${c.facts.map((f) => `<span>${f}</span>`).join('')}</li>`).join('')}</ol></article>`;
+    <ol style="--steps:${share.map((s) => `${(s * 100).toFixed(1)}fr`).join(' ')}">${list.map((c) => `<li class="${c.state}"><b>${c.name}</b>${[...(c.part > 0 && c.part < 1 ? [`${whole(c.part)} %`] : []), ...c.facts, ...took(c)].map((f) => `<span>${f}</span>`).join('')}</li>`).join('')}</ol></article>`;
 }
 
 let shownFor = '';
@@ -155,11 +210,12 @@ async function look(): Promise<void> {
     const answer = await fetch(SOURCE, { cache: 'no-store' });
     if (!answer.ok) throw new Error(String(answer.status));
     const r = (await answer.json()) as Report;
-    const html = [view('once', 'for all three models', shared(r), 41), ...r.models.map((m) => view(m.size, '', own(m), 97 + parseInt(m.size, 10)))].join('');
+    const html = [view('once', 'for all three models', shared(r), 41), ...r.models.map((m) => view(m.size, '', own(m, r), 97 + parseInt(m.size, 10)))].join('');
     if (html !== shownFor) $('models').innerHTML = shownFor = html;
     if ($('fresh').innerHTML !== freshness(r)) $('fresh').innerHTML = freshness(r);
     const busy = r.models.flatMap((m) => m.stages.filter((s) => s.state === 'running').map((s) => `${m.size} ${STAGE[s.name]}`));
     if (r.generated.state === 'running') busy.unshift(`writing dialogues, ${number(r.generated.perMinute)} lines a minute`);
+    if (r.chats?.state === 'running') busy.unshift('writing chats by hand');
     const away = Date.now() / 1000 - r.now;
     $('live').textContent = away > OLD ? `last news ${duration(away)} ago` : busy.join(', ') || 'nothing is running right now';
   } catch {

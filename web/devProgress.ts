@@ -2,6 +2,7 @@ import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } fro
 import { join, resolve } from 'node:path';
 import { loadEnv, type Plugin } from 'vite';
 import { publish } from './devPublish.ts';
+import { Chats, GAP, Marks, spent } from './devTime.ts';
 
 /**
  * localhost:5173/progress — how far she is. Everything is read from what the
@@ -56,7 +57,7 @@ function stage(name: string, all: Event[]) {
     run.push(e);
   }
   const last = run[run.length - 1];
-  if (!last) return { name, state: 'waiting', step: 0, steps: 0 };
+  if (!last) return { name, state: 'waiting', step: 0, steps: 0, spent: 0 };
   const news = [...run].reverse();
   return {
     name,
@@ -65,6 +66,8 @@ function stage(name: string, all: Event[]) {
     steps: last.steps,
     speed: news.find((x) => x.speed)?.speed,
     left: last.done ? 0 : news.find((x) => x.left !== undefined)?.left,
+    // steps that were lost and done again took their time as well
+    spent: spent(all.filter((x) => x.stage === name).map((x) => x.at), SILENT),
   };
 }
 
@@ -78,28 +81,29 @@ interface Test {
 /** How many tests there are while none has run. */
 const TESTS = 7;
 
-function testing(file: string, trained: number) {
+function testing(file: string, trained: number, took: number) {
   const t = parse<Test>(text(file))[0];
   // a test of an older model says nothing about this one
-  if (!t || t.at < trained) return { state: 'waiting', checked: 0, passed: 0, total: TESTS };
+  if (!t || t.at < trained) return { state: 'waiting', checked: 0, passed: 0, total: TESTS, spent: took };
   const running = t.checked < t.total && Date.now() / 1000 - t.at < SILENT;
   const state = t.passed === t.total ? 'done' : running ? 'running' : 'stopped';
-  return { state, checked: t.checked, passed: t.passed, total: t.total };
+  return { state, checked: t.checked, passed: t.passed, total: t.total, spent: took };
 }
 
 /** Counts generated lines; only reads what was added since the last look. */
 class Generated {
   private read = 0;
-  private rest = '';
   private lines = 0;
   private dialogues = 0;
   private recent: Array<[number, number]> = [];
+  private spent = 0;
+  private last = 0;
 
   constructor(private file: string) {}
 
   look(target: number) {
     const size = existsSync(this.file) ? statSync(this.file).size : 0;
-    if (size < this.read) [this.read, this.rest, this.lines, this.dialogues, this.recent] = [0, '', 0, 0, []]; // started over
+    if (size < this.read) [this.read, this.lines, this.dialogues, this.recent, this.spent, this.last] = [0, 0, 0, [], 0, 0]; // started over
     if (size > this.read) {
       const buffer = Buffer.alloc(size - this.read);
       const fd = openSync(this.file, 'r');
@@ -111,7 +115,10 @@ class Generated {
         for (const d of parse<{ turns?: unknown[]; at?: number }>(line)) {
           this.lines += d.turns?.length ?? 0;
           this.dialogues++;
-          if (d.at) this.recent.push([d.at, d.turns?.length ?? 0]);
+          if (!d.at) continue;
+          this.recent.push([d.at, d.turns?.length ?? 0]);
+          if (d.at > this.last && d.at - this.last < SILENT) this.spent += d.at - this.last;
+          this.last = Math.max(this.last, d.at);
         }
       }
       this.read += end;
@@ -122,7 +129,7 @@ class Generated {
     const perMinute = span ? (this.recent.reduce((s, r) => s + r[1], 0) * 60) / span : 0;
     const running = this.recent.length > 0 && now - this.recent[this.recent.length - 1][0] < SILENT;
     const state = this.lines >= target ? 'done' : running ? 'running' : this.lines ? 'stopped' : 'waiting';
-    return { lines: this.lines, target, dialogues: this.dialogues, perMinute, state, left: perMinute ? ((target - this.lines) / perMinute) * 60 : undefined };
+    return { lines: this.lines, target, dialogues: this.dialogues, perMinute, state, spent: this.spent, left: perMinute ? ((target - this.lines) / perMinute) * 60 : undefined };
   }
 }
 
@@ -130,12 +137,17 @@ export function devProgress(): Plugin {
   const root = resolve(import.meta.dirname, '..');
   const data = join(root, 'training', 'data');
   const generated = new Generated(join(data, 'generated.jsonl'));
+  const marks = new Marks(join(data, 'progress', 'time.jsonl'));
+  const chats = new Chats(join(root, 'training', 'dialogues'), marks);
 
   function report() {
-    const plan = parse<{ lines: number }>(text(join(root, 'training', 'plan.json')))[0] ?? { lines: 0 };
-    const tokenizer = parse<{ vocab: number; lines: number }>(text(join(data, 'progress', 'tokenizer.json')))[0] ?? null;
+    const plan = parse<{ lines: number; chats: number; chatsFinished?: boolean; minutes?: object }>(text(join(root, 'training', 'plan.json')))[0] ?? { lines: 0, chats: 0 };
+    const made = parse<{ vocab: number; lines: number }>(text(join(data, 'progress', 'tokenizer.json')))[0];
+    const tokenizer = made ? { ...made, spent: spent(marks.of('tokenizer'), GAP) } : null;
     return {
       now: Date.now() / 1000,
+      minutes: plan.minutes,
+      chats: chats.look(plan.chats, plan.chatsFinished === true, SILENT),
       generated: generated.look(plan.lines),
       tokenizer,
       models: SIZES.map((size) => {
@@ -151,7 +163,7 @@ export function devProgress(): Plugin {
           size,
           context: CONTEXT,
           stages: now?.stages ?? STAGES.map((s) => stage(s, [])),
-          testing: testing(join(data, 'progress', `${size}.test.json`), now ? all[all.length - 1].at : Infinity),
+          testing: testing(join(data, 'progress', `${size}.test.json`), now ? all[all.length - 1].at : Infinity, spent(marks.of(`${size} testing`), GAP)),
           exported: bytes > 0 && statSync(file).mtimeMs / 1000 > began,
           bytes,
         };
