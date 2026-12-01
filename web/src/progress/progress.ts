@@ -161,6 +161,13 @@ function dot(c: Checkpoint, at: number): string {
     <path class="ring" d="M16 2.5C25 2 30 8.5 29.5 16.5S23.5 30 15.5 29.5 2 23.5 2.5 15 8 3 17.5 2.8"/>${MARK[c.state]}</svg>`;
 }
 
+/** When one step is done, the next one is what is worked on. */
+function inWork(list: Checkpoint[]): Checkpoint[] {
+  return list.map((c, i) =>
+    i > 0 && list[i - 1].state === 'done' && c.state === 'waiting' ? { ...c, state: 'running', facts: c.facts.map((f) => (f === STATE.waiting ? 'next' : f)) } : c,
+  );
+}
+
 function view(title: string, about: string, list: Checkpoint[], seed: number): string {
   const W = 1000;
   const H = 44;
@@ -253,14 +260,16 @@ async function look(): Promise<void> {
   try {
     const r = await read();
     seen = r.now;
-    const html = [view('once', 'for all three models', shared(r), 41), ...r.models.map((m) => view(m.size, '', own(m, r), 97 + parseInt(m.size, 10)))].join('');
+    const once = inWork(shared(r));
+    const html = [view('once', 'for all three models', once, 41), ...r.models.map((m) => view(m.size, '', inWork(own(m, r)), 97 + parseInt(m.size, 10)))].join('');
     if (html !== shownFor) $('models').innerHTML = shownFor = html;
     if ($('fresh').innerHTML !== freshness(r)) $('fresh').innerHTML = freshness(r);
     const busy = r.models.flatMap((m) => m.stages.filter((s) => s.state === 'running').map((s) => `${m.size} ${STAGE[s.name]}`));
     if (r.generated.state === 'running') busy.unshift(`writing dialogues, ${number(r.generated.perMinute)} lines a minute`);
     if (r.chats?.state === 'running') busy.unshift('writing chats by hand');
+    const next = [once, ...r.models.map((m) => inWork(own(m, r)))].flat().find((c) => c.state === 'running')?.name;
     const away = Date.now() / 1000 - r.now;
-    $('live').textContent = away > OLD ? `last news ${duration(away)} ago` : busy.join(', ') || 'nothing is running right now';
+    $('live').textContent = away > OLD ? `last news ${duration(away)} ago` : busy.join(', ') || (next ? `next: ${next}` : 'nothing is running right now');
   } catch {
     $('fresh').replaceChildren();
     $('live').textContent = import.meta.env.DEV ? 'no connection to the dev server' : 'no news from the PC yet';
