@@ -61,3 +61,37 @@ export class Chats {
     return { ...this.count, target, state, spent: spent(this.marks.of('chats'), GAP) };
   }
 }
+
+/** Seconds over which the speed is measured. */
+const RECENT = 10 * 60;
+
+/** Chats that were written for her by a helper (training/data/written, also in folders), counted file by file. */
+export class Written {
+  private known = new Map<string, { at: number; chats: number; lines: number }>();
+
+  constructor(private folder: string, private marks: Marks) {}
+
+  look() {
+    const found = existsSync(this.folder) ? readdirSync(this.folder, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.txt')) : [];
+    let last = Math.max(0, ...this.marks.of('dialogues'));
+    for (const f of found) {
+      const at = statSync(join(this.folder, f)).mtimeMs / 1000;
+      if (this.known.get(f)?.at === at) continue;
+      const lines = readFileSync(join(this.folder, f), 'utf8').split('\n').map((l) => l.trim());
+      this.known.set(f, { at, chats: lines.filter((l) => l.startsWith('# ')).length, lines: lines.filter((l) => /^(H \w+|Y):|^Q$/.test(l)).length });
+      if (at > last) this.marks.add('dialogues', (last = at));
+    }
+    for (const f of this.known.keys()) if (!found.includes(f)) this.known.delete(f);
+    const files = [...this.known.values()];
+    const now = Date.now() / 1000;
+    const fresh = files.filter((f) => now - f.at < RECENT);
+    const began = Math.min(now - 60, ...this.marks.of('dialogues').filter((t) => now - t < RECENT));
+    return {
+      chats: files.reduce((n, f) => n + f.chats, 0),
+      lines: files.reduce((n, f) => n + f.lines, 0),
+      newest: Math.max(0, ...files.map((f) => f.at)),
+      perMinute: (fresh.reduce((n, f) => n + f.lines, 0) * 60) / (now - began),
+      spent: spent(this.marks.of('dialogues'), GAP),
+    };
+  }
+}

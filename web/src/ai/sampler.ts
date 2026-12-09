@@ -6,7 +6,7 @@ export interface Choice {
   penalty: number;
 }
 
-export const CHOICE: Choice = { temperature: 0.8, topK: 40, penalty: 1.1 };
+export const CHOICE: Choice = { temperature: 0.6, topK: 40, penalty: 1.1 };
 
 /** `allowed`: which tokens may come at all; `said`: the tokens of this reply so far. */
 export function sample(scores: Float32Array, allowed: (id: number) => boolean, said: number[], o: Choice = CHOICE, random = Math.random): number {

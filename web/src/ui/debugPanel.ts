@@ -67,7 +67,8 @@ export function createDebugPanel(day: DayCycle, post: Post, girl: Girl, mind: Mi
   for (const name of Object.keys(actions) as Array<keyof typeof actions>) h.add(actions, name);
   h.add({ clip: girl.anim.names[0] }, 'clip', girl.anim.names).name('play clip').onChange((n: string) => b.demo(n));
   const body = gui.addFolder('body');
-  for (const k of BODY_KEYS) body.add(mind.body.state, k, 0, 1, 0.01).listen();
+  // updated with the rest below, only while the panel is open (lil-gui's listen() writes the page every frame)
+  const bodyCtls = BODY_KEYS.map((k) => body.add(mind.body.state, k, 0, 1, 0.01));
   const m = gui.addFolder('mind');
   const notes = document.createElement('div');
   notes.className = 'qi-mind';
@@ -110,6 +111,7 @@ export function createDebugPanel(day: DayCycle, post: Post, girl: Girl, mind: Mi
   window.setInterval(() => {
     if (gui._hidden) return;
     hourCtl.setValue(day.time * 24).updateDisplay();
+    for (const c of bodyCtls) c.updateDisplay();
     notes.textContent = describeThoughts(mind);
     if (!mem._closed) known.textContent = describeMemory(mind, memory, { inSight: b.inSight, focus: b.focus });
   }, 500);

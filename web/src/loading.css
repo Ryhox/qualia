@@ -1,0 +1,136 @@
+@import '@fontsource/patrick-hand/400.css';
+
+/*
+ * The quiet screen before the island. Everything that moves here moves by
+ * transform or opacity only: the browser runs those on its compositor, so
+ * they stay smooth while the page is busy loading behind them.
+ */
+#qi-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #cdd4e6 0%, #dde3ee 46%, #eceef2 100%);
+  color: #3a3a46;
+  font-family: 'Patrick Hand', cursive;
+  user-select: none;
+  transition: opacity 1.6s ease;
+  contain: strict;
+}
+
+#qi-loading.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#qi-loading svg {
+  display: block;
+  overflow: visible;
+}
+
+#qi-loading .ql-layer {
+  position: absolute;
+  will-change: transform;
+}
+
+/* ---------------------------------------------------------------- clouds */
+#qi-loading .ql-cloud {
+  left: 0;
+  animation: ql-drift linear infinite;
+}
+
+#qi-loading .ql-cloud.c1 {
+  top: 12%;
+  width: 300px;
+  animation-duration: 150s;
+  animation-delay: -40s;
+}
+
+#qi-loading .ql-cloud.c2 {
+  top: 27%;
+  width: 190px;
+  animation-duration: 210s;
+  animation-delay: -150s;
+  opacity: 0.85;
+}
+
+#qi-loading .ql-cloud.c3 {
+  top: 68%;
+  width: 360px;
+  animation-duration: 260s;
+  animation-delay: -90s;
+  opacity: 0.7;
+}
+
+#qi-loading .ql-cloud.c4 {
+  top: 6%;
+  width: 150px;
+  animation-duration: 180s;
+  animation-delay: -10s;
+  opacity: 0.6;
+}
+
+@keyframes ql-drift {
+  from {
+    transform: translate3d(-420px, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(100vw + 40px), 0, 0);
+  }
+}
+
+/* ---------------------------------------------------------------- words */
+#qi-loading .ql-words {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+}
+
+/* a hand-drawn line that fills from the left */
+#qi-loading .ql-bar {
+  position: relative;
+  width: min(320px, 70vw);
+  height: 12px;
+  margin: 0 auto;
+}
+
+#qi-loading .ql-bar svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#qi-loading .ql-track {
+  opacity: 0.2;
+}
+
+#qi-loading .ql-fill {
+  transform-origin: 0 50%;
+  transform: scaleX(0.02);
+  transition: transform 0.9s cubic-bezier(0.3, 0.6, 0.3, 1);
+  will-change: transform;
+}
+
+#qi-loading .ql-note {
+  margin: 10px auto 0;
+  max-width: 92vw;
+  font-size: 17px;
+  line-height: 1.35;
+  opacity: 0.62;
+  min-height: 2.7em;
+  white-space: pre-line;
+  /* numbers that change keep their width, so the line does not shiver */
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.8s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #qi-loading .ql-layer {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

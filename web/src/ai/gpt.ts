@@ -1,6 +1,9 @@
 /**
  * The shape of her language model, and its weights as small integers.
- * A plain GPT decoder: pre-norm, learned positions, GELU, tied embedding.
+ * Two kinds of decoder:
+ * - 'gpt' (our own): pre-norm, learned positions, LayerNorm, GELU, tied embedding.
+ * - 'llama' (the ready-made one, SmolLM2): RMSNorm, rotary positions, fewer key/value
+ *   heads than query heads, SwiGLU, tied embedding.
  */
 export interface GptConfig {
   name: string;
@@ -11,6 +14,15 @@ export interface GptConfig {
   context: number;
   /** Bits per weight. */
   bits: 4 | 8;
+  /** 'gpt' if not given. */
+  arch?: 'gpt' | 'llama';
+  /** Key/value heads (llama); as many as heads if not given. */
+  kvHeads?: number;
+  /** Width of the MLP (llama); 4 × d if not given. */
+  ffn?: number;
+  ropeTheta?: number;
+  /** Of the norms: 1e-5 if not given. */
+  eps?: number;
 }
 
 export const SIZES: Record<'60M' | '30M' | '6M', Omit<GptConfig, 'bits'>> = {
@@ -21,6 +33,13 @@ export const SIZES: Record<'60M' | '30M' | '6M', Omit<GptConfig, 'bits'>> = {
 
 /** Width of one attention head. */
 export const HEAD = 64;
+
+export const isLlama = (c: GptConfig): boolean => c.arch === 'llama';
+export const kvHeadsOf = (c: GptConfig): number => c.kvHeads ?? c.heads;
+export const ffnOf = (c: GptConfig): number => c.ffn ?? 4 * c.d;
+export const epsOf = (c: GptConfig): number => c.eps ?? 1e-5;
+/** Rows of the qkv matrix: all queries, then the keys, then the values. */
+export const qkvRows = (c: GptConfig): number => (c.heads + 2 * kvHeadsOf(c)) * HEAD;
 
 /** A matrix of small integers, one scale per row (output), and a bias per row. */
 export interface Matrix {
@@ -33,24 +52,31 @@ export interface Matrix {
 }
 
 export interface Layer {
-  /** Scale and shift of the two layer norms, interleaved. */
+  /** Scale and shift of the two norms, interleaved (RMSNorm: the shift is 0). */
   norm1: Float32Array<ArrayBuffer>;
   norm2: Float32Array<ArrayBuffer>;
   qkv: Matrix;
   proj: Matrix;
+  /** llama: the gate rows, then the up rows. */
   up: Matrix;
   down: Matrix;
 }
 
 export interface GptWeights {
   embed: Matrix;
+  /** Learned positions (gpt); empty for llama. */
   positions: Float32Array<ArrayBuffer>;
   layers: Layer[];
   norm: Float32Array<ArrayBuffer>;
 }
 
 export function parameters(c: GptConfig): number {
-  return c.vocab * c.d + c.context * c.d + c.layers * (12 * c.d * c.d + 13 * c.d) + 2 * c.d;
+  const ffn = ffnOf(c);
+  const mlp = isLlama(c) ? 3 * ffn * c.d : 2 * ffn * c.d;
+  // norms (and for gpt the biases)
+  const small = isLlama(c) ? 2 * c.d : 13 * c.d;
+  const perLayer = qkvRows(c) * c.d + c.heads * HEAD * c.d + mlp + small;
+  return c.vocab * c.d + (isLlama(c) ? 0 : c.context * c.d) + c.layers * perLayer + 2 * c.d;
 }
 
 /** Weights as she is born: random. */
@@ -76,21 +102,39 @@ export function randomWeights(c: GptConfig, seed = 1): GptWeights {
     for (let i = 0; i < c.d; i++) n[i * 2] = 0.9 + unit() * 0.2;
     return n;
   };
-  const positions = new Float32Array(c.context * c.d);
+  const llama = isLlama(c);
+  const positions = new Float32Array(llama ? 0 : c.context * c.d);
   for (let i = 0; i < positions.length; i++) positions[i] = (unit() - 0.5) * 0.4;
+  const ffn = ffnOf(c);
   return {
     embed: matrix(c.vocab, c.d, Math.sqrt(c.d)),
     positions,
     layers: Array.from({ length: c.layers }, () => ({
       norm1: norm(),
       norm2: norm(),
-      qkv: matrix(3 * c.d, c.d, 1.2),
-      proj: matrix(c.d, c.d, 0.8),
-      up: matrix(4 * c.d, c.d, 1.2),
-      down: matrix(c.d, 4 * c.d, 0.8),
+      qkv: matrix(qkvRows(c), c.d, 1.2),
+      proj: matrix(c.d, c.heads * HEAD, 0.8),
+      up: matrix(llama ? 2 * ffn : ffn, c.d, 1.2),
+      down: matrix(c.d, ffn, 0.8),
     })),
     norm: norm(),
   };
+}
+
+/** Rotary positions (llama): cos and sin for every position and pair, as PyTorch computes them in 32 bits. */
+export function ropeTable(c: GptConfig): Float32Array<ArrayBuffer> {
+  const half = HEAD / 2;
+  const theta = c.ropeTheta ?? 10000;
+  const table = new Float32Array(c.context * half * 2);
+  for (let p = 0; p < c.context; p++) {
+    for (let i = 0; i < half; i++) {
+      const inv = Math.fround(1 / Math.fround(theta ** Math.fround((2 * i) / HEAD)));
+      const angle = Math.fround(p * inv);
+      table[(p * half + i) * 2] = Math.cos(angle);
+      table[(p * half + i) * 2 + 1] = Math.sin(angle);
+    }
+  }
+  return table;
 }
 
 /** What runs it: reads tokens at a position (all earlier ones stay in its cache) and scores every possible next one. */

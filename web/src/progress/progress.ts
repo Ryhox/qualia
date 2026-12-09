@@ -81,6 +81,9 @@ function random(seed: number): () => number {
 /** Full percents (a rounding error must not cost one). */
 const whole = (part: number) => Math.floor(part * 100 + 1e-6);
 
+/** With one decimal: a long step should be seen moving. */
+const fine = (part: number) => (Math.floor(part * 1000 + 1e-6) / 10).toFixed(1);
+
 /** How long it took, or takes so far. */
 const took = (c: Checkpoint) => (c.spent ? [`${c.state === 'done' ? 'took' : 'so far'} ${duration(c.spent)}`] : []);
 
@@ -195,7 +198,7 @@ function view(title: string, about: string, list: Checkpoint[], seed: number): s
         <path d="M7 5Q260 2 520 4T${W - 6} 3Q${W + 1} ${H / 2} ${W - 4} ${H - 4}Q700 ${H - 1} 480 ${H - 3}T5 ${H - 4}Q-1 ${H / 2} 7 5Z" vector-effect="non-scaling-stroke"/>
       </svg>${list.map((c, i) => dot(c, (from[i] + share[i]) * 100)).join('')}
     </div>
-    <ol style="--steps:${share.map((s) => `${(s * 100).toFixed(1)}fr`).join(' ')}">${list.map((c) => `<li class="${c.state}"><b>${c.name}</b>${[...(c.part > 0 && c.part < 1 ? [`${whole(c.part)} %`] : []), ...c.facts, ...took(c)].map((f) => `<span>${f}</span>`).join('')}</li>`).join('')}</ol></article>`;
+    <ol style="--steps:${share.map((s) => `${(s * 100).toFixed(1)}fr`).join(' ')}">${list.map((c) => `<li class="${c.state}"><b>${c.name}</b>${[...(c.part > 0 && c.part < 1 ? [`${fine(c.part)} %`] : []), ...c.facts, ...took(c)].map((f) => `<span>${f}</span>`).join('')}</li>`).join('')}</ol></article>`;
 }
 
 let shownFor = '';

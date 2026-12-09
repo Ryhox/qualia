@@ -17,6 +17,11 @@ export class InputField {
   private hintEl: HTMLDivElement;
   private hintTimer = 0;
 
+  /** What is typed but not sent yet. */
+  get draft(): string {
+    return this.input.value;
+  }
+
   /** `suggest`: ways to go on with what is typed. */
   constructor(
     parent: HTMLElement,

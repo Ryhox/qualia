@@ -5,7 +5,11 @@
 export interface TokenizerData {
   special: string[];
   split: string;
+  /** ordered: every token, by id (the special ones too); otherwise the specials come first, then these. */
   vocab: string[];
+  ordered?: boolean;
+  /** Every digit is a piece of its own, before `split` (SmolLM2). */
+  digits?: boolean;
   /** Pairs of token ids, in order of importance. */
   merges: number[];
 }
@@ -35,9 +39,11 @@ export class Tokenizer {
   private byteToId: number[];
   private charToByte = new Map<string, number>();
   private cache = new Map<string, number[]>();
+  private digits: boolean;
 
   constructor(data: TokenizerData) {
-    this.tokens = [...data.special, ...data.vocab];
+    this.tokens = data.ordered ? data.vocab : [...data.special, ...data.vocab];
+    this.digits = !!data.digits;
     this.tokens.forEach((t, i) => this.ids.set(t, i));
     this.specials = new Set(data.special);
     this.cutSpecial = new RegExp(`(${data.special.map(escape).join('|')})`);
@@ -57,7 +63,11 @@ export class Tokenizer {
     for (const part of text.split(this.cutSpecial)) {
       if (!part) continue;
       if (this.specials.has(part)) out.push(this.ids.get(part)!);
-      else for (const piece of part.match(this.cut) ?? []) out.push(...this.piece(piece));
+      else {
+        for (const run of this.digits ? part.split(/(\p{N})/u) : [part]) {
+          if (run) for (const piece of run.match(this.cut) ?? []) out.push(...this.piece(piece));
+        }
+      }
     }
     return out;
   }
@@ -78,6 +88,11 @@ export class Tokenizer {
     }
     flush();
     return out;
+  }
+
+  /** The id of a token, or undefined. */
+  find(token: string): number | undefined {
+    return this.ids.get(token);
   }
 
   id(token: string): number {

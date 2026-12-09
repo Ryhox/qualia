@@ -35,3 +35,24 @@ export const EMOTION_LOOK: Record<Emotion, { kind: EmoteKind; count: number } | 
 export function isEmotion(v: unknown): v is Emotion {
   return typeof v === 'string' && (EMOTIONS as readonly string[]).includes(v);
 }
+
+/**
+ * How good or bad an emotion is, for what it is felt about (-1..1); missing:
+ * says nothing either way. Only the language model picks the emotion; this is
+ * only what it means, so an opinion she forms still comes from her words.
+ */
+export const FEELING: Partial<Record<Emotion, number>> = {
+  love: 1,
+  yummy: 0.8,
+  happy: 0.6,
+  laugh: 0.4,
+  grin: 0.3,
+  proud: 0.3,
+  yuck: -0.9,
+  dislike: -0.8,
+  angry: -0.6,
+  hurt: -0.6,
+  scared: -0.5,
+  sad: -0.3,
+  pout: -0.3,
+};

@@ -47,12 +47,19 @@ const CONTRACTIONS: Array<[RegExp, string]> = [
   [/\bi'm\b/g, 'i am'],
   [/\b(you|they|we)'re\b/g, '$1 are'],
   [/\b(it|that|this|he|she|there)'s\b/g, '$1 is'],
+  // typed without the apostrophe ("its a cactus", "thats hot"): the possessive "its" is rare in chat
+  [/\b(it|that|what|there)s\b/g, '$1 is'],
+  [/\bim\b/g, 'i am'],
+  [/\bdont\b/g, 'do not'],
+  [/\bcant\b/g, 'can not'],
   [/\b(i|you|they|we)'ve\b/g, '$1 have'],
 ];
 
-const FILLER = /^(?:(?:hi|hello|hey|oh|ah|yes|yeah|no|well|so|and|but|ok|okay|now|also|because|then|look|see|listen|remember|actually|i think|i know|i guess|you know|you see|know),? )+(?:that (?=the |a |an |it |you |i ))?/;
+const FILLER = /^(?:(?:hi|hello|hey|oh|ah|yes|yeah|no|well|so|and|but|ok|okay|now|also|because|then|look|see|listen|remember|actually|careful|watch out|i think|i know|i guess|you know|you see|know),? )+(?:that (?=the |a |an |it |you |i ))?/;
 const QUESTION = /^(what|who|whose|where|when|why|how|which|do|does|did|is|are|am|was|were|can|could|will|would|should|shall|may|have|has)\b/;
 const NOT_A_NAME = new Set('yes no yeah nope ok okay hello hi hey thanks sorry maybe nothing it this that them me you i good bad fine great nice cool wow please stop come wait'.split(' '));
+/** Said instead of an answer. */
+const NO_ANSWER = new Set('idea clue lol lmao haha hehe hmm hm um uh idk dunno sure nah nope yep yup ya yeah ok okay k guess secret'.split(' '));
 /** Where a name ends and an explanation begins. */
 const NAME_END = / (?:that|which|who|for|with|to|from|in|on|at|of|because|like|made|it|you|i|so|but|over|near|next)\b.*$/;
 const VERB = /^(is|are|was|were|can|could|has|have|had|will|does|do|did|never|always|only|hurts?|bites?|burns?|stings?|smells?|tastes?|feels?|looks?|sounds?|grows?|makes?|likes?|loves?|needs?|lives?|comes?|goes|eats?|sleeps?|moves?|flies|fly|falls?|gives?|helps?|means?|belongs?|wants?)\b/;
@@ -159,9 +166,31 @@ function parseClause(c: string, ctx: ParseContext): Statement[] {
   return [];
 }
 
+/**
+ * She has just asked what something is: short answers name it, even unsure
+ * ones or ones put as a question ("grass?", "maybe a plonka", "i think it is a
+ * zorble", "you mean the bramble?").
+ */
+function answer(t: string): Statement[] | null {
+  const c = t.replace(/[^a-z0-9' ?-]/g, ' ').replace(/\s+/g, ' ').trim();
+  const m =
+    /^(?:(?:um+|uh+|hm+|erm|well|oh|ah|so|lol|haha|idk|i dunno)\s+)*(?:(?:do )?you mean |(?:i think |i guess |maybe |probably |prob |perhaps )*(?:(?:(?:it|this|that) is|its|thats) (?:called )?)?(?:maybe |probably |i think |like )?)((?:a |an |the )?[a-z'-]+(?: [a-z'-]+)?)(?: maybe| i think| probably)?(?: \?+|\?+)?$/.exec(c);
+  if (!m) return null;
+  const name = m[1].replace(/^(a|an|the) /, '');
+  const words = name.split(' ');
+  // "no idea", "what?", "you tell me": an answer, but no name
+  if (words.some((w) => NOT_A_NAME.has(w) || NO_ANSWER.has(w)) || QUESTION.test(name)) return [];
+  if (VERB.test(name) || sensationOf(name) || (words.length === 2 && /^(is|it|this|that|you|i)$/.test(words[0]))) return null;
+  return naming({ kind: 'this' }, m[1], true, false);
+}
+
 export function parse(text: string, ctx: ParseContext): Statement[] {
   let t = ` ${text.toLowerCase().replace(/[’`]/g, "'")} `;
   for (const [from, to] of CONTRACTIONS) t = t.replace(from, to);
+  if (ctx.asked) {
+    const named = answer(t);
+    if (named) return named;
+  }
   const out: Statement[] = [];
   for (const s of t.match(/[^.!?;\n]+[.!?;\n]*/g) ?? []) {
     if (s.includes('?')) continue;

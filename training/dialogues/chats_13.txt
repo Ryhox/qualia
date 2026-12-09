@@ -1,0 +1,88 @@
+# called again, two lines later
+sees: grass; something small and purple (new, close)
+e: you show: something small and purple
+H curious: What's the small purple one?
+Y: its a wobbleseed
+> something small and purple = wobbleseed
+H happy: Wobbleseed. It sounds like it rolls.
+Y: nice right
+H grin: Very nice.
+Y: what was it called again?
+H none: Wobbleseed.
+
+# called again, after other talk
+sees: grass; something round and orange (new, close); pond (far)
+e: you show: something round and orange
+H curious: Something round and orange. What is it?
+Y: a tumblenut
+> something round and orange = tumblenut
+H happy: A tumblenut. I like it already.
+Y: the pond looks nice today
+H happy: It's holding all the clouds.
+Y: whats the orange thing called again
+H none: The tumblenut.
+
+# called again, she checks it
+sees: grass; something tall and white (new, close)
+e: you show: something tall and white
+H curious: What's that tall white one?
+Y: a glimstalk
+> something tall and white = glimstalk
+H surprised: Glimstalk. That's a lot of name for one thing.
+Y: lol
+H grin: I'll get used to it.
+Y: do you still know its name
+H proud: Glimstalk. I keep names well.
+
+# called again, much later in memory
+sees: grass; fizzlebud (close)
+m: fizzlebud: i only saw it.
+Y: what is that thing called
+H none: A fizzlebud. You told me.
+
+# called again, two new things
+sees: grass; something small and blue (new, close); something big and green (new, far)
+e: you show: something small and blue
+H curious: A small blue one. What is it?
+Y: a dripling
+> something small and blue = dripling
+H happy: Dripling.
+e: you show: something big and green
+H curious: And a big green one too!
+Y: a mossback
+> something big and green = mossback
+H happy: Mossback. It looks heavy.
+Y: whats the blue one called
+H none: The dripling.
+Y: and the green one
+H none: Mossback.
+
+# called again, she says it right after
+sees: grass; something small and yellow (new, close)
+e: you show: something small and yellow
+H curious: What's the small yellow one?
+Y: a pipsy
+> something small and yellow = pipsy
+H happy: Pipsy. That's a good small name.
+Y: say it again
+H grin: Pipsy. Pipsy, pipsy.
+
+# called again, she spells nothing new
+sees: grass; flower (close); something small and red (new, close)
+e: you show: something small and red
+H curious: Not a flower. What is the small red one?
+Y: its a rubbleberry
+> something small and red = rubbleberry
+H happy: Rubbleberry. Next to the flower, it looks shy.
+Y: what was it again
+H none: Rubbleberry.
+
+# the new thing, not the flower
+sees: grass; flower (close); something small and green (new, close)
+e: you show: something small and green
+H curious: The small green one is new. What is it?
+
+# the new thing, not the flower, with the pond near
+sees: grass; flower (close); pond (close); something round and grey (new, close)
+e: you show: something round and grey
+H curious: Oh, something round and grey next to the flowers. What is it?

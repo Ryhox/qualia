@@ -2,7 +2,7 @@ import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } fro
 import { join, resolve } from 'node:path';
 import { loadEnv, type Plugin } from 'vite';
 import { publish } from './devPublish.ts';
-import { Chats, GAP, Marks, spent } from './devTime.ts';
+import { Chats, GAP, Marks, spent, Written } from './devTime.ts';
 
 /**
  * localhost:5173/progress — how far she is. Everything is read from what the
@@ -138,7 +138,20 @@ export function devProgress(): Plugin {
   const data = join(root, 'training', 'data');
   const generated = new Generated(join(data, 'generated.jsonl'));
   const marks = new Marks(join(data, 'progress', 'time.jsonl'));
+  const written = new Written(join(data, 'written'), marks);
   const chats = new Chats(join(root, 'training', 'dialogues'), marks);
+
+  /** What is written one way or the other counts together. */
+  function dialogues(target: number) {
+    const g = generated.look(target);
+    const w = written.look();
+    if (!w.lines) return g;
+    const lines = g.lines + w.lines;
+    const running = g.state === 'running' || Date.now() / 1000 - w.newest < SILENT;
+    const perMinute = running ? g.perMinute + w.perMinute : 0;
+    const state = lines >= target ? 'done' : running ? 'running' : 'stopped';
+    return { lines, target, dialogues: g.dialogues + w.chats, perMinute, state, spent: g.spent + w.spent, left: perMinute ? (Math.max(0, target - lines) / perMinute) * 60 : undefined };
+  }
 
   function report() {
     const plan = parse<{ lines: number; chats: number; chatsFinished?: boolean; minutes?: object }>(text(join(root, 'training', 'plan.json')))[0] ?? { lines: 0, chats: 0 };
@@ -148,7 +161,7 @@ export function devProgress(): Plugin {
       now: Date.now() / 1000,
       minutes: plan.minutes,
       chats: chats.look(plan.chats, plan.chatsFinished === true, SILENT),
-      generated: generated.look(plan.lines),
+      generated: dialogues(plan.lines),
       tokenizer,
       models: SIZES.map((size) => {
         const all = text(join(data, 'progress', `${size}.jsonl`)).split('\n').flatMap((l) => parse<Event>(l));

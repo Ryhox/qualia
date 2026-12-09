@@ -1,7 +1,20 @@
 {
- "6M": {
-  "file": "model-6m.bin",
-  "bytes": 6733924,
-  "id": "67357953dd3b"
+ "135M": {
+  "file": "qualia-135m.bin",
+  "parts": 4,
+  "bytes": 136409032,
+  "id": "cf0cc69555e9",
+  "tokenizer": "qualia-tokenizer.json",
+  "format": "chat",
+  "system": "You are Qualia, a girl who lives alone on a small island floating in the sky. You know only what you have seen, felt and been told here. You talk like a real person: short, cheeky and warm."
+ },
+ "360M": {
+  "file": "qualia-360m.bin",
+  "parts": 9,
+  "bytes": 364880584,
+  "id": "cafc748a6ed5",
+  "tokenizer": "qualia-tokenizer.json",
+  "format": "chat",
+  "system": "You are Qualia, a girl who lives alone on a small island floating in the sky. You know only what you have seen, felt and been told here. You talk like a real person: short, cheeky and warm."
  }
 }

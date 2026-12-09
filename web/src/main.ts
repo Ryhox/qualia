@@ -21,8 +21,10 @@ import { createDebugPanel } from './ui/debugPanel';
 import { createProgressLink } from './ui/progressLink';
 import { TimeHud } from './ui/timeHud';
 import { worldState } from './engine/worldState';
-import { buildPrompt } from './ai/promptBuilder';
+import { buildPrompt, setContext, type Situation } from './ai/promptBuilder';
 import { Voice } from './ai/voice';
+import { Initiative } from './ai/initiative';
+import { Loading } from './ui/loading';
 import { Memory } from './memory/memory';
 import { Mind } from './mind/mind';
 import { EmoteCues } from './character/emoteCues';
@@ -30,7 +32,9 @@ import { Emotes } from './character/emotes';
 import { loadCharacter } from './character/characterModel';
 import type { Obstacle } from './character/nav';
 import { Girl } from './character/girl';
-import { DrawnThings } from './draw/drawnThings';
+import { DrawnThings, type Kind } from './draw/drawnThings';
+import { warmUp } from './render/warmUp';
+import { Quality } from './render/quality';
 import { Placer } from './draw/placer';
 import { DrawingSheet } from './ui/drawingSheet';
 import { Hotbar } from './ui/hotbar';
@@ -38,6 +42,22 @@ import { createDressButton, createRemoveButton } from './ui/worldButtons';
 import type { Thing } from './engine/things';
 
 const BASE = import.meta.env.BASE_URL;
+const loading = new Loading();
+// her voice starts to download at once, in its own thread
+const voice = new Voice(BASE);
+voice.onProgress = (p) => loading.setVoice(p);
+const voiceSettled = new Promise<void>((resolve) => {
+  voice.onSettled = (ready) => {
+    if (ready) setContext(voice.context);
+    resolve();
+  };
+});
+
+/** At most this many seconds for reading what was said before, behind the curtain. */
+const READ_AT_MOST = 20;
+
+/** A moment for the page to breathe, so the loading screen gets its words out. */
+const breathe = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
 async function boot(): Promise<void> {
   const container = document.getElementById('app')!;
@@ -48,10 +68,26 @@ async function boot(): Promise<void> {
   const post = new Post(container.clientWidth * renderer.getPixelRatio(), container.clientHeight * renderer.getPixelRatio());
 
   const sky = new Sky();
+  loading.setWorld(0.05, 'the colours of the island');
   const textures = await loadTextures(BASE);
+  loading.setWorld(0.2, 'the trees and stones, her body, her mind');
   scene.add(sky.mesh);
-  const [models, character, mind] = await Promise.all([loadModels(BASE, textures), loadCharacter(BASE), Mind.wake()]);
+  let parts = 0;
+  const waiting = new Set(['the trees and stones', 'her body', 'her mind']);
+  const counted = <T>(what: string, p: Promise<T>) =>
+    p.then((v) => {
+      waiting.delete(what);
+      loading.setWorld(0.2 + 0.15 * ++parts, waiting.size ? [...waiting].join(', ') : 'her memories');
+      return v;
+    });
+  const [models, character, mind] = await Promise.all([
+    counted('the trees and stones', loadModels(BASE, textures)),
+    counted('her body', loadCharacter(BASE)),
+    counted('her mind', Mind.wake()),
+  ]);
+  voice.go();
   const memory = await Memory.wake(mind);
+  await breathe();
 
   // ---------------------------------------------------------------- the island
   const island = new Island(textures);
@@ -123,11 +159,15 @@ async function boot(): Promise<void> {
 
   // ---------------------------------------------------------------- UI
   const bubble = new SpeechBubble(uiRoot, girl.head);
-  const placer = new Placer(renderer.domElement, rig.camera, scene, obstacles, girl.move.position, (kind, x, z) => {
+  /** You put a drawing into the world. */
+  function showThing(kind: Kind, x: number, z: number): Thing {
     const thing = drawn.place(kind, x, z);
-    memory.shown(thing);
+    // she sees it first, so the event already has her words for it ("something small and red")
     girl.behavior.notice(thing);
-  });
+    memory.shown(thing);
+    return thing;
+  }
+  const placer = new Placer(renderer.domElement, rig.camera, scene, obstacles, girl.move.position, showThing);
   const hotbar = new Hotbar(uiRoot, {
     onSelect: (kind) => {
       placer.select(kind);
@@ -170,7 +210,12 @@ async function boot(): Promise<void> {
       takeOff: (id) => girl.wardrobe.takeOff(id),
     }),
   );
-  const attention = () => ({ inSight: girl.behavior.inSight, focus: girl.behavior.focus });
+  const attention = (): Situation => ({
+    inSight: girl.behavior.inSight,
+    focus: girl.behavior.focus,
+    doing: girl.behavior.doing,
+    distanceTo: (t) => girl.behavior.distanceTo(t),
+  });
   const commands = new Commands(
     [
       { name: 'spawn', help: 'draw something new', run: (arg) => sheet.open(arg) },
@@ -187,6 +232,8 @@ async function boot(): Promise<void> {
     ],
     (known) => input.hint(known),
   );
+  /** The timer for reading ahead while you type. */
+  let ahead = 0;
   const input = new InputField(uiRoot, (text) => {
     if (Commands.is(text)) {
       commands.run(text);
@@ -195,6 +242,7 @@ async function boot(): Promise<void> {
     worldState.emit('player_said', { text });
     memory.listen(text, attention());
     girl.addressed(rig.camera.position);
+    initiative.answered();
     answer(text);
   }, (text) => {
     if (!Commands.is(text)) readAhead(text);
@@ -202,32 +250,54 @@ async function boot(): Promise<void> {
   });
 
   // ---------------------------------------------------------------- her voice
-  const voice = new Voice(BASE);
-  const promptFor = (text: string) => buildPrompt(mind, memory, attention(), text);
-  let ahead = 0;
+  /** `text`: what you just said; null when she speaks by herself. */
+  const promptFor = (text: string | null) => buildPrompt(mind, memory, attention(), text);
   function readAhead(text: string): void {
     window.clearTimeout(ahead);
     if (text.trim()) ahead = window.setTimeout(() => voice.prepare(() => promptFor(text)), 250);
   }
-  function answer(text: string): void {
+  /** She speaks: to answer you (`text`), or by herself (null). */
+  function speak(text: string | null): void {
     window.clearTimeout(ahead);
     if (!voice.available) {
-      bubble.say('...');
+      if (text !== null) bubble.say('...');
       return;
     }
+    let shown = false;
     voice.answer(() => promptFor(text), {
       emotion: (emotion) => {
-        bubble.begin();
-        girl.addressed(rig.camera.position);
+        if (text !== null) girl.addressed(rig.camera.position);
         worldState.emit('emotion', { emotion });
       },
-      text: (t) => bubble.grow(t),
+      text: (t) => {
+        if (!shown) {
+          shown = true;
+          bubble.begin();
+          // she turns to you when she starts to talk by herself
+          if (text === null && !girl.behavior.asleep) girl.addressed(rig.camera.position);
+        }
+        bubble.grow(t);
+      },
       done: (t, emotion) => {
-        bubble.finish();
-        if (t) memory.said(t, emotion);
+        if (shown) bubble.finish();
+        if (t) memory.said(t, emotion, attention());
       },
     });
   }
+  const answer = (text: string) => speak(text);
+  /** The loading screen is gone: before that, nobody would see her speak. */
+  let open = false;
+  const initiative = new Initiative({
+    free: () => open && voice.isReady && !voice.speaking && !girl.behavior.asleep && !input.draft.trim() && !sheet.isOpen,
+    sinceTalk: () => (Date.now() - memory.conversation.lastAt) / 1000,
+    speak: () => speak(null),
+  });
+  memory.happenings.listen((h) => initiative.heard(h));
+  // you came back while the page was closed: it happened before anyone could listen, and before her voice
+  // was awake (on a first load that can take a while), so it counts from when she can speak
+  void voiceSettled.then(() => {
+    if (voice.isReady && memory.happenings.last('back', 600)) initiative.heard({ at: Date.now(), what: 'back' });
+  });
   createDebugPanel(day, post, girl, mind, memory);
   createProgressLink(uiRoot, BASE);
   const hud = new TimeHud(uiRoot, (t) => day.set(t));
@@ -247,11 +317,13 @@ async function boot(): Promise<void> {
   };
   window.addEventListener('resize', onResize);
   onResize();
+  const quality = new Quality(renderer, sun, onResize);
 
-  (window as unknown as { qualia: unknown }).qualia = { props, scene, rig, day, water, post, falls, renderer, girl, mind, memory, prompt: promptFor, voice, emotes, drawn, hotbar, sheet, worldState };
+  (window as unknown as { qualia: unknown }).qualia = { props, scene, rig, day, water, post, falls, renderer, girl, mind, memory, prompt: promptFor, voice, emotes, drawn, hotbar, sheet, worldState, initiative, speak, showThing, quality };
 
-  renderer.setAnimationLoop(() => {
-    const dt = Math.min(clock.getDelta(), 0.1);
+  function frame(dt: number): void {
+    quality.update();
+    initiative.update(dt);
     G.uTime.value += dt;
     day.update(dt);
     drawn.update(dt);
@@ -270,10 +342,38 @@ async function boot(): Promise<void> {
     bubble.update(dt, rig.camera, W, H);
     hud.update(day.time, G.uTime.value);
     post.render(renderer, scene, rig.camera);
-  });
+  }
+
+  // every shader is compiled before the island is drawn, on the browser's own threads: a shader compiled
+  // while drawing would stop all animation on the page, the loading screen's too
+  loading.setWorld(0.85, 'the light and the shadows');
+  await warmUp(renderer, () => frame(0), sun.shadow.camera).catch((e) => console.warn('warm-up', e));
+  loading.setWorld(1);
+  (window as unknown as { __warm: string[] }).__warm = renderer.info.programs?.map((p) => p.cacheKey) ?? [];
+  renderer.setAnimationLoop(() => frame(Math.min(clock.getDelta(), 0.1)));
+
+  // the curtain stays until she can answer at once: her voice is awake and has read what was said before
+  // (the screen says what is loading, how many megabytes and how fast)
+  await breathe();
+  await voiceSettled;
+  if (voice.isReady) {
+    loading.reading();
+    await new Promise<void>((resolve) => {
+      voice.onPrepared = resolve;
+      voice.prepare(() => promptFor(null));
+      window.setTimeout(resolve, READ_AT_MOST * 1000);
+    });
+    voice.onPrepared = null;
+  }
+  voice.onUpgraded = () => voice.prepare(() => promptFor(null));
+  open = true;
+  await loading.finish();
+  quality.on = true;
+  input.focus();
 }
 
 boot().catch((e) => {
   console.error(e);
+  loading.fail(String(e));
   document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;top:8px;left:8px;color:#a33">${String(e)}</pre>`);
 });

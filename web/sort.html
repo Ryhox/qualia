@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>qualia – sorting chats</title>
+  </head>
+  <body>
+    <main>
+      <header><h1>good or bad?</h1><p id="count"></p></header>
+      <article id="chat" aria-live="polite"></article>
+      <input id="note" maxlength="500" placeholder="what's wrong with it? (optional)" aria-label="note" />
+      <footer>
+        <button id="bad">bad <small>←</small></button>
+        <button id="back">back <small>↑</small></button>
+        <button id="good">good <small>→</small></button>
+      </footer>
+    </main>
+    <script type="module" src="/src/sort/sort.ts"></script>
+  </body>
+</html>

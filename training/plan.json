@@ -1,12 +1,12 @@
 {
   "chats": 300,
   "chatsFinished": true,
-  "lines": 280000,
+  "lines": 240000,
   "minutes": {
-    "chats": 15, "dialogues": 7200, "tokenizer": 2,
+    "chats": 15, "dialogues": 400, "tokenizer": 2,
     "6M": { "language": 60, "voice": 15, "testing": 10, "app": 2 },
     "30M": { "language": 360, "voice": 45, "testing": 15, "app": 3 },
     "60M": { "language": 720, "voice": 90, "testing": 20, "app": 4 }
   },
-  "note": "chats: written by hand; chatsFinished: nothing more is written, its time stands still. lines: of dialogue to generate (about 8 per conversation). minutes: rough guesses of how long each step takes; the progress page uses them for the width of a step until it was really measured. Read by localhost:5173/progress and by the generator."
+  "note": "chats: written by hand; chatsFinished: nothing more is written, its time stands still. lines: of dialogue to write, both sides (data/written). minutes: rough guesses of how long each step takes; the progress page uses them for the width of a step until it was really measured. Read by localhost:5173/progress and by the generator."
 }

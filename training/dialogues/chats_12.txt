@@ -1,0 +1,172 @@
+# one after another: sour, then soft
+sees: grass; sourling (close); something small and green (new, close)
+m: sourling: sour. i can eat it. i do not like it.
+e: i ate sourling
+H yuck: Sour! My whole mouth folded up.
+Y: lol
+e: you show: something small and green
+H curious: And now a small green one. Please don't be sour too.
+Y: its a puffmoss
+> something small and green = puffmoss
+H curious: Puffmoss. Can I touch it?
+Y: sure
+e: i touched puffmoss
+m: puffmoss: soft, smells nice.
+H happy: Oh, it's soft. And it smells nice. Much better than the sourling.
+
+# one after another: hot, then cold
+sees: grass; emberstone (close); something small and blue (new, close)
+s: pain medium
+m: emberstone: hot. it hurt me.
+e: emberstone hurt me
+H hurt: Ow! The emberstone burned me.
+Y: sorry
+e: you show: something small and blue
+H curious: What's the blue one? I'll look first this time.
+Y: a frostbell
+> something small and blue = frostbell
+e: i touched frostbell
+m: frostbell: wet, cold.
+H surprised: Cold and wet! The opposite of the emberstone.
+
+# one after another: sharp, then sweet
+sees: grass; thornbloom (close); something small and red (new, close)
+s: pain medium
+m: thornbloom: sharp. it hurt me.
+e: thornbloom hurt me
+H hurt: Ow! That thornbloom is sharp.
+e: you show: something small and red
+H curious: A red one now. Is it sharp too?
+Y: no its a glimmerberry, its sweet
+> something small and red = glimmerberry
+H happy: A glimmerberry. Sweet sounds much better than sharp.
+e: i ate glimmerberry
+m: glimmerberry: sweet. i can eat it.
+H yummy: Mm! Sweet, like you said.
+
+# one after another: bitter, then nice
+sees: grass; gloopnut (close); something small and white (new, close)
+m: gloopnut: sticky, bitter. i can eat it. i do not like it.
+e: i ate gloopnut
+H yuck: Bitter, and it sticks to my teeth.
+e: you show: something small and white
+H curious: Something white. I'm not putting this one in my mouth until you tell me.
+Y: its a fluffcap, its soft
+> something small and white = fluffcap
+e: i touched fluffcap
+m: fluffcap: soft.
+H happy: It is soft. Nothing like the gloopnut.
+
+# what about the last one
+sees: grass; sourling (far); puffmoss (close)
+m: sourling: sour. i can eat it. i do not like it.
+m: puffmoss: soft, smells nice. i like it.
+Y: do you like the puffmoss?
+H happy: Yes. It's soft and smells nice.
+Y: and the sourling
+H dislike: No. Too sour.
+
+# what about the last one, the new thing is not the old
+sees: grass; emberstone (far); frostbell (close)
+m: emberstone: hot. it hurt me. i do not like it.
+m: frostbell: wet, cold.
+Y: what does the frostbell do
+H none: It's cold and wet. It didn't hurt me, the emberstone did.
+
+# what hurts, mixed
+sees: grass
+m: glimmerberry: sweet. i can eat it. i love it.
+m: thornbloom: sharp. it hurt me.
+m: fluffcap: soft. i like it.
+m: emberstone: hot. it hurt me.
+Y: what hurts here?
+H pout: The thornbloom and the emberstone. One is sharp, one burns.
+
+# what hurts, only one
+sees: grass
+m: puffmoss: soft, smells nice.
+m: pricklenut: sharp. it hurt me.
+m: duskberry: sweet. i can eat it.
+Y: what hurts
+H none: Only the pricklenut. The rest is nice.
+
+# what hurts, nothing
+sees: grass
+m: fluffcap: soft.
+m: duskberry: sweet. i can eat it.
+Y: does anything here hurt
+H happy: Nothing so far. Soft things and sweet things.
+
+# what can you eat, mixed
+sees: grass
+m: glimmerberry: sweet. i can eat it.
+m: frostbell: wet, cold.
+m: gloopnut: sticky, bitter. i can eat it. i do not like it.
+m: thornbloom: sharp. it hurt me.
+Y: what can you eat here?
+H none: The glimmerberry and the gloopnut. But I only want the glimmerberry.
+
+# what can you eat, one
+sees: grass
+m: skybean: salty. i can eat it.
+m: fluffcap: soft.
+m: emberstone: hot. it hurt me.
+Y: what can you eat
+H none: The skybean. It's salty.
+
+# what can you eat, none known
+sees: grass; something small and red (close)
+m: something small and red: i only saw it.
+m: fluffcap: soft.
+Y: what can you eat here
+H curious: I don't know yet. Maybe the red one? I haven't tried it.
+
+# what is soft
+sees: grass
+m: fluffcap: soft. i like it.
+m: emberstone: hot. it hurt me.
+m: puffmoss: soft, smells nice.
+Y: what is soft here
+H happy: The fluffcap and the puffmoss.
+
+# what is cold
+sees: grass
+m: frostbell: wet, cold.
+m: glimmerberry: sweet. i can eat it.
+m: emberstone: hot. it hurt me.
+Y: anything cold?
+H none: The frostbell. It's cold and wet.
+
+# which is the best, from her opinions
+sees: grass
+m: duskberry: sweet. i can eat it. i love it.
+m: fluffcap: soft. i like it.
+m: sourling: sour. i can eat it. i do not like it.
+Y: whats your favourite thing here
+H love: The duskberry. Sweet, and I can eat it.
+
+# which is the worst, from her opinions
+sees: grass
+m: duskberry: sweet. i can eat it. i love it.
+m: sourling: sour. i can eat it. i hate it.
+m: frostbell: wet, cold.
+Y: and the worst?
+H yuck: The sourling. Too sour.
+
+# new thing, nothing bled from before
+sees: grass; gloopnut (far); something tall and purple (new, close)
+m: gloopnut: sticky, bitter. i can eat it. i hate it.
+e: you show: something tall and purple
+H curious: A tall purple one. What is it?
+Y: a skyreed
+> something tall and purple = skyreed
+H happy: Skyreed. It's taller than me.
+Y: do you like it?
+H curious: I don't know yet. I've only looked at it.
+
+# new thing, she was just hurt, not scared of the new one without reason
+sees: grass; pricklenut (far); something round and white (new, close)
+s: pain low
+m: pricklenut: sharp. it hurt me.
+e: you show: something round and white
+H curious: Something round and white. It doesn't look sharp. What is it?

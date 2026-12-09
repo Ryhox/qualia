@@ -331,66 +331,84 @@ Arbeitsweise: modular, TypeScript strict, kleine saubere Dateien, Kommentare auf
 
 ---
 
-## 12. Übergabe: hier weitermachen (Stand 30.11.2026)
+## 12. Handover: continue here (as of Dec 1, 2026)
 
-> **An Claude:** Sage ich „mach weiter", dann lies diesen Abschnitt, prüfe den Stand und mach beim ersten offenen Punkt weiter. Halte ihn aktuell und hake Erledigtes ab.
+> **To Claude:** When I say "continue" or "mach weiter", read this section, check the state, and go on with the first open point. Keep it up to date. **Answer in English; everything you write is English.** This section overrides older statements above (context 512, SODA, 100,000 dialogues on Kaggle, TinyStories and so on).
 
-**Ziel gerade:** ein **6M-Modell komplett durch die Kette** (Daten → Tokenizer → Training → Export → Browser), lokal auf der RTX 3050 Ti, ohne Kaggle und ohne 8B. Danach 60M mit demselben Code (dann erst Kaggle und 8B-Dialoge).
+### Now (Dec 9, 2026): a ready-made model is in the app
+Decided by me on Dec 8: **for now** she speaks with **SmolLM2-135M-Instruct** (Apache 2.0), fine-tuned on all our chats; our own model from scratch stays the long-term plan (section 2 is paused for this, not dropped). Her name is **Qualia**; asked who made her or what model she is, she does not know.
+- **Training:** `training/finetune.py` (full fine-tune, bf16, loss only on her line, output layer only where it counts so it fits in 4 GB; every chat alone, hand-written ones twice, and once more after 1 to 5 other chats as one long session; best held-out loss kept). One epoch is best (two overfit: 2.16 vs 2.34). About 10 min on the laptop. Output `data/pretrained/qualia-135M` (not in git). Also teaches: distractor lines in memory ("X: i only saw it."), chats where she is named otherwise are left out. `--size 360M --lora 64`: SmolLM2-360M with LoRA (rank 64, embeddings and norms trained too, merged at the end), about 50 min; held-out loss 1.99 vs 2.19 for 135M, clearly better answers.
+- **Export:** `training/export_llama.py --check [--size 360M]`, keeps the other size in `models.json`: 8 bit per row (4 bit loses too much: loss 3.50 vs 2.15), parts of 40 MB `web/public/models/qualia-135m.bin.0..3` + `qualia-tokenizer.json`, context 4096. `web/public/models/tokenizer.json` is still the old 6M one.
+- **Prompt (ChatML, same in training and `ai/promptBuilder.ts`):** system lines, then the whole conversation with `event` blocks in order (append-only, cut in halves when it outgrows the context), then `memory` (always begins with "i am qualia." — "my name is" got mixed up with "your name is"; old lines that fell out of the conversation come back here as "yesterday you said: …"), `state` (body, time, doing, sees with new/close/far), `user` (missing when she speaks by herself), then her `<emotion>text`.
+- **Engine:** `ai/gptGpu.ts` and `ai/gptCpu.ts` also run llama (`arch: 'llama'`: RMSNorm, RoPE, grouped KV heads, SwiGLU). GPU = CPU = PyTorch (`web/tests/llama.ts`, speed test "Check the real model"). Processor path uses WebAssembly SIMD (`ai/matvec.wat`, built by `web/tools/wasm.mjs`): 28 tokens/s writing; GPU (integrated AMD) about 63–82 tokens/s. Prompt reading in groups (CPU: 4 tokens per pass over the weights, GPU: tiled matmul, 4 tokens per thread), in chunks of 48 that a newer prompt can interrupt. Context is sized by the measured reading speed: at least 1200 tokens, and so that re-reading after a cut (the newer half of the conversation plus memory and state) takes at most ~6 s; what falls out comes back through memory (lines of the last 15 minutes, and her own of the last hour, are not brought back: they only echoed).
+- **Which voice:** `ai/voice.worker.ts` loads the 135M first (graphics if ≥ 8 tokens/s, else processor). On graphics ≥ 22 tokens/s, with ≥ 8 GB memory and no mobile/save-data connection, the 360M (365 MB) downloads in the background and takes over between two answers if it writes ≥ 9 tokens/s (the bubble writes 8); next visit it is taken from the cache first. Downloads wait until the island's own files are in (`holdDownloads`).
+- **Weak computers:** `render/quality.ts`: when frames are slow, shadows every second frame, then a 2048 shadow map, then fewer pixels (a pixel step that does not help is undone). Measured with Chrome slowed 4×: ~33 fps, sharp. The island opens before the voice is ready (a small handwritten note shows its progress), up to 3 s grace if the voice is close.
+- **Speaking by herself:** `ai/initiative.ts` decides only *when* (after she asked, got hurt, was shown something, you came back, …; rate-limited); the model writes the words or stays silent.
+- **Loading screen:** in `index.html` + `src/loading.css` + `ui/loading.ts`; animations only on the compositor; every shader is compiled before the first frame (`render/warmUp.ts`, also shadow, water and post passes), measured: no frame gap over 50 ms during loading.
+- **Likes:** when she talks about a thing she knows by name and has touched or tasted, the emotion the model chose for that line (`FEELING` in `character/emotions.ts`: love, yummy, happy … yuck, dislike, hurt) moves her opinion of it (`memory.feel` → `Mind.formOpinion`); her memory then says "glimmerberry: sweet. i can eat it. i love it." No word triggers it.
+- **Sampling:** emotion only as the first token; no run of 4 tokens from her last 6 lines comes again (`speaker.ts`), so she does not copy herself; the ban only hits tokens that start a word and never the start of a name in her memory (it used to bend new names: "gloopnut" came out as "gloopamp").
+- **Judging models:** `training/judge.py <model folders>`: 26 fixed cases (names, "are you chatgpt", which thing does what among several, likes, only seen/only told, old plans, no invented memories, no world knowledge, overeating, …), each a right and a wrong answer; a model passes a case if it finds the right one more likely. Held-out loss cannot compare runs on different chats (the held-out chats change), this can. Dec 9 (29 cases): 135M 27/29, 360M 29/29 (`chats_13.txt`: names asked again, the new thing rather than a flower); retraining moves a score by 1 to 3 cases either way, so keep the better run (backups next to `data/pretrained/qualia-<size>`). `JUDGE_CPU=1` while the card trains. `finetune.py --teacher <360M folder> --share 0.5` also learns from the 360M's whole judgement on her lines (distillation, fits in 4 GB); tried twice on the 135M (one epoch at 50 %, two at 70 %): margin 0.84 / 0.91 against 0.86, but 26 and 25 of 29, not kept. The judge also prints the margin (how much likelier the right answer is). Tried and undone: writing the look into memory lines ("florblewick (small and purple): ...") so "the purple one" finds its name: both sizes got worse (23 and 26) and still missed it.
+- **The 7 checks in the app:** scratchpad `s_checks.mjs` (`VOICE=135M|360M`, address option `?voice=` pins a size). Runs vary: 135M 7/7, 6/7, 6/7; 360M (latest) 6/7, 7/7. What fails now and then: repeating a just-taught word when asked "what was it called again?", and talking about a flower instead of the new thing.
+- **Chats:** `dialogues/chats_01..12.txt`; 10 to 12 (Dec 9) aim at the judge's weak spots: things kept apart, new things among known ones, identity, no invented memories, overeating, one thing after another in one chat, "what hurts / what can you eat". Distractors in training are now real memory lines from other chats, not only "X: i only saw it." Training data and the app write her name as "i am qualia." ("my name is" got mixed up with "your name is").
+- **Memory:** conversation keeps 20,000 lines; `memory/retrieval.ts` brings back old lines that share rare words with what is said now.
+- **Tests:** headless Chrome scripts were in the scratchpad (puppeteer-core with the installed Chrome, `--enable-unsafe-webgpu`), against a build on `127.0.0.1:4180`.
 
-**Freigegeben von mir:** PyTorch installieren, SODA laden, alles tun, was fürs 6M nötig ist. **Nicht freigegeben:** committen und pushen (mehrfach angeboten, noch nicht beantwortet; fast alles liegt nur lokal).
-
-### Fertig
-- [x] Phase 1–3, eigene GPT-Engine (`ai/gpt.ts`, `gptGpu.ts`, `gptCpu.ts`) und `/speedtest.html` (Handy noch nicht gemessen; WebGPU braucht HTTPS, z. B. über Vercel)
-- [x] Slash-Autofill (`ui/commands.ts`), Emotionen (`character/emotions.ts`)
-- [x] Tests: `web/tests/parse.ts` (40 Sätze) und `web/tests/life.ts` (Leben ohne 3D: `pain` oder `life <tage> <seed>`). Starten: `cd web`, `npx rolldown tests/parse.ts --format esm --platform node -o <tmp>.mjs`, dann `node <tmp>.mjs`
-- [x] SODA liegt in `training/data/soda/train.parquet` (689 MB, CC BY 4.0, Nennung nötig; von InstructGPT geschrieben)
-- [x] `training/dialogues/voice_01.jsonl`: 32 Dialoge, Stimme von mir bestätigt
-
-### New plan (Dec 1, replaces the recipe below)
-The first 6M model was bad. Before I see a model again it has to pass, in real conversations in the app:
+### Why a new plan
+The first 6M model (context 512, SODA + 827 single replies) was **really bad** in my own tests. Cause: it was trained on single lines with random filler as earlier talk, so it learned to ignore the conversation; it never saw plain facts; it can only speak after I type. A model counts as finished only when it passes these **7 checks in real conversations in the app**:
 1. [ ] follows the conversation (she asks about the green thing, I say "grass?", she takes it as the answer)
-2. [ ] makes sense ("water is wet" gets an answer about water being wet)
+2. [ ] makes sense ("water is wet" got "Thank you. The whole island has put its shoulders down.")
 3. [ ] answers what was just said, plainly and first
 4. [ ] asks about things I spawn, on her own, without me typing
 5. [ ] knows what is around her (near, new, what she is doing)
 6. [ ] 2048 tokens of context, filled with the conversation and what happened in between, in order
 7. [ ] repeats new words correctly
 
-Decided: no SODA, no word replacement, no hardcoded word lists. Dialogues are written once for all sizes: by hand plus a local open model on the laptop (Ollama; testing `gemma4:e4b` and `qwen3:4b-instruct`). Target in `training/plan.json` (280,000 lines, about 5M tokens; too little for 30M/60M, keep generating). 6M trains on the laptop, 30M/60M on my PC (GTX 1070, 8 GB, no bf16). Live view: `localhost:5173/progress` (`web/devProgress.ts`, `web/src/progress/`). `train.py` and `tokenizer.py` still read SODA and have to be switched. Old checkpoints: `training/checkpoints/old512`.
+### Decided by me
+- **No SODA, no replacing of words inside sentences, no hardcoded word lists** in the data preparation (that also goes for lists like HARMLESS). She must not pick up things like phones.
+- **No Kaggle. Dialogues are made on the laptop**; it may take long. Written once, used for all three sizes.
+- **6M trains on the laptop** (RTX 3050 Ti, 4 GB), **30M and 60M on my PC at home** (GTX 1070, 8 GB, no bf16: `train.py` must fall back to fp16 or fp32 there).
+- **The chats have to be realistic:** I write short things and react to what she said ("lol what", "nah", "wait where?"), with typos and lower case. She answers in one short sentence, sometimes two, normal capitals, directly, cheeky and warm, only now and then something small and poetic. My side may mention work or phones; she then asks ("What's work?"). She never learns my typos: in the last stage the loss counts only on her lines.
+- **Comparisons must be fair:** the same lines of the friend, word for word, for every model.
+- Commits and pushes: **no co-author, no trace of AI** in the messages, my name only. CLAUDE.md may be in the repo. Ask before every push (the automatic one to the branch `progress` is approved).
 
-### State of the chain (from here on in English, as I asked)
-1. [x] **Environment:** `training/.venv`, PyTorch 2.14.1+cu126, CUDA works.
-2. [x] **`prepare_soda.py`:** 545,352 conversations kept (46 %), 83M tokens with our tokenizer. English only.
-3. [x] **Scenes:** `training/dialogues/scenes_01..04*.txt`, 278 scenes, 827 written replies.
-4. [x] **`datagen.py`** (`python datagen.py 30000`): `data/voice_train.jsonl`, `data/voice_test.jsonl` (154 test prompts; their invented words never occur in training).
-5. [x] **`tokenizer.py`** (+ `encode` -> `data/language.bin`), JS: `web/src/ai/tokenizer.ts`. Parity: `parity.py`, then `web/tests/tokenizer.ts` (4012/4012 the same). **A new tokenizer means training everything again.**
-6. [x] **`model.py`, `train.py`:** 6M, stage 1 done (val loss 1.489), stage 2 done (4 epochs, held-back loss 0.218). Everything in one go, continuing where it stopped: `bash training/run_chain.sh 6M 260 4`.
-7. [x] **Export:** `web/public/models/model-6m.bin` (6.7 MB, 8 bit); `web/tests/gpt.ts`: differs from PyTorch by 0.00003 %. On Nov 30 at about 21:55 Claude Code killed the chain's shell (and the dev server on 5173) because memory ran low; the script survived as an orphan and finished. `train.py voice` took 7.8 GB of memory; batches are padded to multiples of 32 since (effect not measured). **Do not restart either on your own, ask me first.**
-   - Test answers: `training/data/sample.log`: right name 12/38, right sensation 32/44, same emotion as written 72/154 (others can fit too), ended properly 154/154. Weak: copying new names ("calrel" -> "olrel"), sometimes a wrong fact from memory or an answer that does not fit the question, replies are mostly the written ones (the held-back loss is optimistic: new words, same scenes). Ideas: more invented names in training, more scenes, a copying exercise, more epochs.
-8. [ ] **Browser:** written and builds (`ai/load.ts`, `sampler.ts`, `speaker.ts`, `voice.worker.ts`, `voice.ts`, streaming in `speechBubble.ts`, `main.ts`); not yet tested with a model.
-9. [ ] Evaluate the test conversations, show me, wait for my OK.
+### What the helper-model tests showed
+Tested with `training/compare_writers.py` (chats with my wanted lines next to theirs):
+- `gemma4:e4b` crashes in Ollama 0.32 (its draft part); as `gemma4-text` it runs, but is stiff, ignores "tired" and keeps asking about the wind. Out.
+- `qwen3:4b-instruct`: too weak, stacks metaphors. Out.
+- `qwen3-vl:8b-instruct` (Apache 2.0, already installed, at most 5 s per line): **best**, mostly answers and stays short, but guesses things she cannot know ("A berry? Or a crab's hat?") and repeats itself. Not good enough unfiltered.
+- The lines Claude wrote by hand were better than all of them.
 
-Meinungen (`Mind.formOpinion`) fürs 6M weglassen; erst Emotionen.
+### The plan, in this order
+1. [ ] **Written (finished on the progress page: `chatsFinished` in `training/plan.json`), waits for my OK: 325 chats**, read and checked by `training/chats.py` (format: its docstring; everything a prompt needs is there for each of her lines). The task was: **write about 300 full realistic chats by hand** (`training/dialogues/chats_*.txt`, format free to choose; hers with an emotion from `emotions.ts`). Cover the 7 checks: new things and their names, follow-ups and "it", short answers of mine ("yes", "no", "why", "grass?"), plain facts I teach, things she cannot know, what is around her, what she did, body states, memories from `[memory]`, her starting to talk by herself (event, no `[you]` line), being quiet when there is nothing to say. The `compare_writers.py` chats show the tone. Known gaps: only 8 quiet moments, few chats longer than 10 turns, few with several things in sight.
+2. [ ] **Open decision, ask me first.** `training/generate.py` exists (keeps a chat up to one of her lines, writes only that line anew, four answers, filter, helper picks one). Tested on 12 places on Dec 1, not started for real: **35 s per line** (the 8b model sits 74 % on the processor), so 140,000 lines of hers would take about 57 days, not the 5 I had guessed; 4 to 5 of the 12 were bad even after the filter ("Big white thing? That's the sky."), emotion mostly `none`. Writing by hand made 325 chats in 8 min and is better. Without general language data, 5M tokens are the least a model from scratch needs; the hand-written chats alone are far from it. 
+   **Decided by me instead (Dec 1):** Haiku writes the chats, no reviewing model (I chose it blind over Opus and Sonnet; trial in `data/trial`), I am OK with the terms, target 240,000 lines (`plan.json`). Round 1 is done: six Haiku agents, 900 chats, 5,856 lines in `data/written/haiku_*` (not in git), brief `training/brief.md`, checks `training/check_trial.py`, `training/overlap.py`. 25.4 M tokens (0.45 M output), about 8 min; 147 of 218 calls had over 100k context, which weighs more on the limit: give each agent about 60 chats next time. Weak: "then ..." opens 11.8 % of her lines (mine 7.2 %), 9.2 words per line (mine 6.0), `curious` 28 %, `none` 5 %, about 30 lines with words she cannot know. **I sort 30 of them on `localhost:5173/sort`** (`web/devSort.ts`, verdicts in `data/sorted.jsonl`); go on only when I like it, and put what I marked bad into the brief first. The plan before that:
+   **Generator:** `qwen3-vl:8b-instruct` through Ollama writes only **her** lines, several answers per line; only the best stays (not words she cannot know, no repeating, answers my line). My side: hand-written chats, later real people's lines. **Stop after 500 and show me 20 random chats**; go on only with my OK. Output `training/data/generated.jsonl`, one conversation per line: `{"at": <unix time>, "turns": [...]}` (the progress page counts the turns). Target: `training/plan.json`; quality matters more than 280,000 lines.
+   - Real people's lines: my own saved chats with her (**I said yes on Dec 1; keep them out of git**; not exported yet: no browser was connected. Either I save a backup with F2 > memory, or read IndexedDB `qualia`, store `mind`, key `memory` from `localhost:5173/progress`, which does not start the game) or open datasets written by people (check licenses first).
+3. [ ] **New prompt format,** the same in `web/src/ai/promptBuilder.ts` and in the data: first the conversation with `[event]` lines in between, in order and append-only (so the cache stays valid), then `[memory]`, `[event]`, `[state]` (with what she is doing; `sees` with close/new/far, newest and nearest first), then `[you]` or, when she speaks by herself, nothing, then `[her]`. Cut the history in big blocks. Switch the app only together with a model of that format.
+4. [ ] **App:** speak by herself when something new stands there, when she asks, gets hurt, I come back (rate-limited, words only from the model); `parse.ts` must take "grass?", "maybe a X", "you mean the X?" as answers when she has asked; remember what she asked in her own words; lower temperature (0.6).
+5. [ ] **`tokenizer.py` and `train.py`** switched from SODA to the dialogues ("training": all dialogues, both sides; "her voice": only the hand-written ones, loss on her lines). Tokenizer writes `data/progress/tokenizer.json` as `{"vocab": 8192, "lines": n}`. `data/tokenizer.json` and `data/language.*` are leftovers of a cancelled run: do not use. About 5M tokens are little for 30M/60M: keep generating.
+6. [ ] **Train 6M,** export, then **test script for the 7 checks**, which writes `data/progress/6M.test.json` as `{"at", "checked", "passed", "total": 7}`. Show me conversations, wait for my OK. Then 30M/60M at home.
 
-### Format der Szenen
-```
-# a: sharp hurt | state: fear high | event: show a
-Y: Do you want to touch the {a} again?
-Y: Will you touch the {a}?
-H <scared>: No, once was plenty. My hand still tells the story.
-H <grin>: I'd rather wave at it from here.
-```
-Several `Y` or `H` in a row are alternatives, `[x|y]` is a choice inside a sentence, `> name a`: from here on she knows the word. All header fields: docstring of `datagen.py`. Things without a name are called by their looks only.
+### What exists
+- `train.py` (continuable, logs to `data/progress/<size>.jsonl`, windows of 1024 and every eighth step 2048, memory limited to 85 % of the card), `model.py` (context 2048), `export_weights.py`, `sample.py`, `parity.py`, `run_chain.sh`, `datagen.py` and `dialogues/scenes_*.txt` (old single-line recipe).
+- Browser: `ai/load.ts`, `sampler.ts`, `speaker.ts`, `voice.worker.ts`, `voice.ts`, `tokenizer.ts` work with the old 6M (tests `web/tests/gpt.ts`, `tokenizer.ts`: same as PyTorch). Old checkpoints: `training/checkpoints/old512`. `web/public/models/tokenizer.json` belongs to the old 6M; do not overwrite it before the new model is there.
+- **Progress page:** `localhost:5173/progress` (live, running seconds) and `qualia.ryhox.dev/progress`. `web/devProgress.ts`, `web/devPublish.ts`, `web/progress.html`, `web/src/progress/`. Scribble style, no gradient, one bar per model with dots (training, her voice, testing, in the app), a shared bar (dialogues, tokenizer), each its own colour, only the fill boils. The dev server publishes to the branch `progress` (one commit, replaced, every 5 min, also without news) if `web/.env.local` has `PROGRESS_PUSH=1`; only on one computer at a time.
+- **On the page:** `web/devTime.ts` counts active work only (marks in `data/progress/time.jsonl` as `{"at", "what"}`, silences over 5 min are breaks; training: its own log). Saving `chats_*.txt` marks itself; `tokenizer.py` (`what: tokenizer`) and the test script (`what: 6M testing`) have to add marks while they run. Widths on the bars follow the time: measured, or the guesses in `plan.json` (`minutes`), at least 12 % each. The dot of a running step shows a pencil that does not move. Online the page asks the GitHub API just after each update is due, the raw file (5 min cache) is the fallback.
+- The dev server on 5173 was restarted on Dec 1 and publishes; it belongs to that chat and may end with it. Claude Code stops background jobs when memory runs low: do not restart them without my OK; for long runs close Brave and Discord.
+- Older tests: `web/tests/parse.ts` (40 sentences), `life.ts`. Run: `cd web`, `npx rolldown tests/parse.ts --format esm --platform node -o <tmp>.mjs`, then `node <tmp>.mjs`.
 
-### Bekannte Schwächen
-- Nach einer Verbrennung fürchtet sie anfangs auch Harmloses (Vorhersage streut weit).
-- Mit wenig Essen in der Nähe bleibt sie lange hungrig.
-- Der Parser versteht nur einfache Sätze.
-- Abschnitt 5 beschreibt noch die ursprüngliche Planung (leere, prozedurale Welt); gebaut sind feste Bäume, Steine, Blumen und geladene Modelle.
+### Format of the old scenes
+Header `# a: sharp hurt | state: fear high | event: show a`, then `Y:` (me), `H <emotion>:` (her), several in a row are alternatives, `[x|y]` a choice inside a sentence, `> name a`: from here on she knows the word. All fields: docstring of `datagen.py`.
 
-### Praktisch
-- Dev-Server: `npm --prefix web run dev -- --port 5173 --strictPort`. Zum Testen einen Build auf `127.0.0.1:<anderer Port>` nehmen, damit meine Zeichnungen und ihr Gedächtnis auf `localhost:5173` unberührt bleiben.
-- Konsole: `window.qualia` (`mind`, `memory`, `prompt(text)`, `girl`, `drawn`, …). F2 öffnet das Debug-Panel.
-- Bash heredocs halve backslashes here: write code with regular expressions using Write/Edit.
-- Große Dateien mit dem Write-Tool schreiben: sehr lange Bash-Heredocs brechen in dieser Umgebung ab.
-- Die Platte ist knapp (~49 GB frei am Anfang).
+### Known weaknesses
+- After a burn she is first afraid of harmless things too (her foresight generalises widely).
+- With little food nearby she stays hungry for long.
+- The parser only understands simple sentences.
+- Section 5 describes the original plan (empty, procedural world); built are fixed trees, stones, flowers and loaded models.
+
+### Practical
+- Dev server: `npm --prefix web run dev -- --port 5173 --strictPort`. For testing use a build on `127.0.0.1:<other port>`, so my drawings and her memory on `localhost:5173` stay untouched (opening `localhost:5173/` in a browser tab counts as touching).
+- Console: `window.qualia` (`mind`, `memory`, `prompt(text)`, `girl`, `drawn`, `voice`, …). F2 opens the debug panel.
+- Bash heredocs here halve backslashes, and long ones break: write code with the Write tool.
+- Emoji, long dashes and the like: set `PYTHONIOENCODING=utf8` when printing from Python.
+- Disk: 39 GB free on Dec 1, after the losing Ollama models and `data/soda` were deleted. `prepare_soda.py` and `data/language.*` are leftovers of it (ask before deleting).

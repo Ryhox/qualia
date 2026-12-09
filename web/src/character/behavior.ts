@@ -62,6 +62,9 @@ export class Behavior {
   private givenUp = new Map<Thing, number>();
   private seen = new Set<Thing>();
   private senseIn = 0;
+  /** The one-off clip being played, and whether she is walking away from something. */
+  private action: ActionName | null = null;
+  private retreating = false;
 
   constructor(
     private anim: Animator,
@@ -101,6 +104,17 @@ export class Behavior {
   /** What holds her attention. */
   get focus(): Thing | null {
     return this.thing;
+  }
+
+  /** Metres from her to its edge. */
+  distanceTo(t: Thing): number {
+    return this.gap(t);
+  }
+
+  /** What she is doing and what it is about (for the prompt). */
+  get doing(): { pose: Pose; thing: Thing | null; action: ActionName | null; away: boolean } {
+    const pose = this.next ?? this.pose;
+    return { pose, thing: this.thing, action: pose === 'action' ? this.action : null, away: this.retreating };
   }
 
   private get activity(): Activity {
@@ -357,8 +371,9 @@ export class Behavior {
 
   private backOff(t: Thing): void {
     const away = this.move.retreat(t.position, t.radius + 2.4);
-    this.thing = null;
+    this.thing = away ? t : null;
     this.enter(away ? 'walk' : 'stand');
+    this.retreating = away;
   }
 
   private reachFor(t: Thing, how: 'touch' | 'eat'): void {
@@ -408,6 +423,7 @@ export class Behavior {
 
   private perform(name: ActionName): void {
     this.queued = null;
+    this.action = name;
     this.pose = 'action';
     this.move.stop();
     this.anim.play(name, { loop: false, times: name === 'happy' ? 2 : 1, fade: 0.2 });
@@ -422,6 +438,7 @@ export class Behavior {
 
   private enter(pose: Pose, seconds = 0.7): void {
     this.pose = pose;
+    this.retreating = false;
     if (pose !== 'inspect' && pose !== 'stand') this.inspected = null;
     switch (pose) {
       case 'stand':

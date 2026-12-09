@@ -223,7 +223,7 @@ export class Mind {
 
     const event = { id: thing.id, thing: thing.kind, name: thing.name, sensed: sensedIn(outcome), outcome, pain, surprise };
     worldState.emit(mouth ? 'ate' : 'touched', event);
-    if (pain > 0) worldState.emit('hurt', event);
+    if (pain > 0) worldState.emit('hurt', { ...event, belly: c.pain <= 0 });
     return { effect, pain, surprise };
   }
 

@@ -1,6 +1,7 @@
 import { best, parameters, randomWeights, SIZES, type GptConfig, type GptEngine } from './ai/gpt';
 import { GptCpu } from './ai/gptCpu';
 import { GptGpu } from './ai/gptGpu';
+import { fetchManifest, fetchModel } from './ai/load';
 
 /**
  * How fast would her language model be on this device? Random weights: it
@@ -68,8 +69,12 @@ async function measure(what: string, c: GptConfig, make: () => Promise<GptEngine
 }
 
 /** Do both engines compute the same? Largest difference of their scores, relative to the spread of the scores. */
-export async function compare(bits: 4 | 8): Promise<number> {
-  const c: GptConfig = { name: 'check', vocab: 512, d: 128, layers: 2, heads: 2, context: 64, bits };
+const LLAMA_CHECK = { arch: 'llama', kvHeads: 1, ffn: 192, ropeTheta: 100000, heads: 3, d: 192 } as const;
+/** The shape of the ready-made model (SmolLM2-135M). */
+const READY: Omit<GptConfig, 'bits'> = { name: '135M', arch: 'llama', vocab: 49170, d: 576, layers: 30, heads: 9, kvHeads: 3, ffn: 1536, context: 2048, ropeTheta: 100000 };
+
+export async function compare(bits: 4 | 8, llama = false): Promise<number> {
+  const c: GptConfig = { name: 'check', vocab: 512, d: 128, layers: 2, heads: 2, context: 64, bits, ...(llama ? LLAMA_CHECK : {}) };
   const weights = randomWeights(c, 5);
   const gpu = await GptGpu.create(c, weights);
   if (!gpu) return NaN;
@@ -91,22 +96,30 @@ async function run(): Promise<void> {
   if (!adapter) say(isSecureContext ? 'No WebGPU here: processor only.' : 'No WebGPU, because this page is not on https or localhost: processor only.', 'slow');
   else {
     say(`Graphics: ${[adapter.info?.vendor, adapter.info?.architecture, adapter.info?.description].filter(Boolean).join(' ') || 'unknown'}`);
-    for (const bits of [8, 4] as const) {
-      const d = await compare(bits).catch((err: unknown) => {
-        say(String(err), 'slow');
-        return NaN;
-      });
-      say(`Check, ${bits} bit: graphics and processor differ by ${(d * 100).toFixed(4)} %`, d < 0.001 ? 'good' : 'slow');
+    for (const llama of [false, true]) {
+      for (const bits of [8, 4] as const) {
+        const d = await compare(bits, llama).catch((err: unknown) => {
+          say(String(err), 'slow');
+          return NaN;
+        });
+        say(`Check ${llama ? 'llama' : 'gpt'}, ${bits} bit: graphics and processor differ by ${(d * 100).toFixed(4)} %`, d < 0.001 ? 'good' : 'slow');
+      }
     }
-    for (const size of ['60M', '30M', '6M'] as const) {
+    for (const bits of [8, 4] as const) {
+      const c: GptConfig = { ...READY, bits };
+      const mb = (parameters(c) * bits) / 8 / 1e6;
+      const r = await measure(`135M, graphics, ${bits} bit, ${mb.toFixed(0)} MB`, c, () => GptGpu.create(c, randomWeights(c)));
+      if (r) results.push(r);
+    }
+    for (const size of ['60M', '6M'] as const) {
       const c: GptConfig = { ...SIZES[size], bits: 4 };
       const mb = (parameters(c) * 0.5) / 1e6;
       const r = await measure(`${size}, graphics, ${mb.toFixed(0)} MB`, c, () => GptGpu.create(c, randomWeights(c)));
       if (r) results.push(r);
     }
   }
-  const small: GptConfig = { ...SIZES['6M'], bits: 8 };
-  const r = await measure('6M, processor', small, () => Promise.resolve(new GptCpu(small, randomWeights(small))));
+  const ready: GptConfig = { ...READY, bits: 8 };
+  const r = await measure('135M, processor, 8 bit', ready, () => Promise.resolve(new GptCpu(ready, randomWeights(ready))));
   if (r) results.push(r);
   const fits = results.find((x) => x.speed >= BUBBLE && x.read <= PATIENCE);
   say(fits ? `Best for this device: ${fits.what}` : 'Too slow for all sizes.', 'verdict');
@@ -115,4 +128,53 @@ async function run(): Promise<void> {
   go.disabled = false;
 }
 
+/** The real model: does the graphics card compute what the processor does, over a long prompt and then token by token? */
+async function checkReal(): Promise<void> {
+  const line = say('Real model: loading …');
+  try {
+    const manifest = await fetchManifest(import.meta.env.BASE_URL);
+    const name = Object.keys(manifest)[0];
+    const { config, weights } = await fetchModel(import.meta.env.BASE_URL, manifest[name]);
+    const gpu = await GptGpu.create(config, weights);
+    if (!gpu) {
+      line.textContent = 'Real model: no WebGPU';
+      return;
+    }
+    const cpu = new GptCpu(config, weights);
+    const tokens = promptTokens(config, 150);
+    let worst = 0;
+    let same = true;
+    const diff = (a: Float32Array, b: Float32Array) => {
+      const spread = Math.max(...b) - Math.min(...b);
+      worst = Math.max(worst, a.reduce((w, v, i) => Math.max(w, Math.abs(v - b[i])), 0) / spread);
+      same &&= best(a) === best(b);
+    };
+    diff(await gpu.read(tokens, 0), await cpu.read(tokens, 0));
+    let token = 1234;
+    for (let i = 0; i < 6; i++) {
+      const a = await gpu.read([token], 150 + i);
+      diff(a, await cpu.read([token], 150 + i));
+      token = best(a);
+    }
+    gpu.dispose();
+    // the processor alone, as on a device without WebGPU
+    const slow = new GptCpu(config, weights);
+    let t = performance.now();
+    await slow.read(tokens, 0);
+    const read = (performance.now() - t) / 1000;
+    t = performance.now();
+    for (let i = 0; i < 8; i++) await slow.read([1234 + i], 150 + i);
+    const each = (performance.now() - t) / 8000;
+    line.textContent =
+      `Real model ${name}: graphics and processor differ by ${(worst * 100).toFixed(4)} % at most, same choices: ${same}. ` +
+      `Processor only (${slow.fast ? 'SIMD' : 'plain JS'}): ${(150 / read).toFixed(0)} prompt tokens/s, ${(1 / each).toFixed(1)} tokens/s writing`;
+    line.className = worst < 0.002 && same ? 'good' : 'slow';
+  } catch (err) {
+    line.textContent = `Real model: failed (${err instanceof Error ? err.message : String(err)})`;
+    line.className = 'slow';
+  }
+}
+
 go.addEventListener('click', () => void run());
+document.getElementById('real')?.addEventListener('click', () => void checkReal());
+(window as unknown as { checkReal: unknown }).checkReal = checkReal;
